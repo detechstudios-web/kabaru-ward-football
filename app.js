@@ -864,8 +864,7 @@ if (initialCompetition) {
     );
 
 // ========================================
-// SHOW ONLY SELECTED COMPETITION
-// AND ITS PARTICIPATING TEAMS
+// SHOW FIXTURES FOR SELECTED COMPETITION
 // ========================================
 
 if (
@@ -873,42 +872,13 @@ if (
     competition.id !== undefined &&
     competition.id !== null
 ) {
-
-    const participatingTeamIds =
-        await getCompetitionParticipatingTeamIds(
-            competition.id
-        );
-
     upcomingFixtures =
         upcomingFixtures.filter(
             function (fixture) {
-
-                const isCorrectCompetition =
-                    String(
-                        fixture.competition_id
-                    ) ===
-                    String(
-                        competition.id
-                    );
-
-                const homeParticipates =
-                    participatingTeamIds.includes(
-                        String(
-                            fixture.home_team_id
-                        )
-                    );
-
-                const awayParticipates =
-                    participatingTeamIds.includes(
-                        String(
-                            fixture.away_team_id
-                        )
-                    );
-
-                return (
-                    isCorrectCompetition &&
-                    homeParticipates &&
-                    awayParticipates
+                return String(
+                    fixture.competition_id
+                ) === String(
+                    competition.id
                 );
             }
         );
