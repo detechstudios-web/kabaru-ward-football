@@ -3741,310 +3741,363 @@ footer strong {
 ======================================== -->
 
 <script>
+(function () {
+    const teamsContainer =
+        document.getElementById("registeredTeams");
 
-document.addEventListener(
-    "DOMContentLoaded",
-    async function () {
+    if (!teamsContainer) return;
 
-        const teamsContainer =
-            document.getElementById(
-                "registeredTeams"
-            );
+    function escapeTeamHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
 
+    function teamInitials(team) {
+        const source = String(team.name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
 
-        if (!teamsContainer) {
-            return;
+        if (!source.length) return "FC";
+
+        if (source.length === 1) {
+            return source[0].slice(0, 2).toUpperCase();
         }
 
+        return (
+            source[0][0] +
+            source[1][0]
+        ).toUpperCase();
+    }
 
+    function renderForm(form) {
+        if (!form || !form.length) {
+            return '<span class="no-form">—</span>';
+        }
+
+        return form.map(function (value) {
+            const styles = value === "W"
+                ? "background:#16803c;color:#fff;"
+                : value === "D"
+                    ? "background:#8a9c91;color:#fff;"
+                    : "background:#cf2525;color:#fff;";
+
+            const label = value === "W"
+                ? "Win"
+                : value === "D"
+                    ? "Draw"
+                    : "Loss";
+
+            return `
+                <span
+                    style="${styles}"
+                    title="${label}"
+                >
+                    ${value}
+                </span>
+            `;
+        }).join("");
+    }
+
+    async function loadRegisteredTeams() {
         try {
+            teamsContainer.innerHTML = `
+                <div class="card" style="text-align:center;">
+                    Loading teams...
+                </div>
+            `;
 
             const {
                 data: teams,
                 error
-            } =
-                await supabaseClient
-                    .from("teams")
-                    .select(`
+            } = await supabaseClient
+                .from("teams")
+                .select(`
+                    id,
+                    name,
+                    short_name,
+                    logo_url,
+                    location,
+                    coach_name,
+                    captain_name,
+                    players (
                         id,
-                        name,
-                        short_name,
-                        location,
-                        coach_name,
-                        captain_name,
-
-                        players (
-                            id,
-                            registration_status
-                        )
-                    `)
-                    .eq(
-                        "registration_status",
-                        "Approved"
+                        registration_status
                     )
-                    .order(
-                        "name",
-                        {
-                            ascending: true
-                        }
+                `)
+                .eq(
+                    "registration_status",
+                    "Approved"
+                )
+                .order(
+                    "name",
+                    { ascending: true }
+                );
+
+            if (error) throw error;
+
+            const approvedTeams = teams || [];
+            const formByTeam = {};
+
+            // FORM FROM ALL COMPETITIONS
+            const {
+                data: fixtures,
+                error: fixtureError
+            } = await supabaseClient
+                .from("fixtures")
+                .select(`
+                    id,
+                    home_team_id,
+                    away_team_id,
+                    match_date,
+                    kick_off,
+                    status
+                `)
+                .eq("status", "Completed")
+                .order(
+                    "match_date",
+                    { ascending: false }
+                )
+                .order(
+                    "kick_off",
+                    { ascending: false }
+                );
+
+            if (fixtureError) throw fixtureError;
+
+            const fixtureRows = fixtures || [];
+
+            const fixtureIds = fixtureRows
+                .map(function (fixture) {
+                    return fixture.id;
+                })
+                .filter(Boolean);
+
+            let results = [];
+
+            if (fixtureIds.length) {
+                const {
+                    data,
+                    error: resultError
+                } = await supabaseClient
+                    .from("results")
+                    .select(`
+                        fixture_id,
+                        home_score,
+                        away_score
+                    `)
+                    .in(
+                        "fixture_id",
+                        fixtureIds
                     );
 
+                if (resultError) throw resultError;
 
-            if (error) {
-                throw error;
+                results = data || [];
             }
 
+            const resultMap = {};
 
-            if (
-                !teams ||
-                teams.length === 0
-            ) {
+            results.forEach(function (result) {
+                resultMap[String(result.fixture_id)] = result;
+            });
 
+            fixtureRows.forEach(function (fixture) {
+                const result =
+                    resultMap[String(fixture.id)];
+
+                if (!result) return;
+
+                const homeScore =
+                    Number(result.home_score);
+
+                const awayScore =
+                    Number(result.away_score);
+
+                if (
+                    !Number.isFinite(homeScore) ||
+                    !Number.isFinite(awayScore)
+                ) {
+                    return;
+                }
+
+                const homeId =
+                    String(fixture.home_team_id);
+
+                const awayId =
+                    String(fixture.away_team_id);
+
+                const homeForm =
+                    formByTeam[homeId] ||
+                    (formByTeam[homeId] = []);
+
+                const awayForm =
+                    formByTeam[awayId] ||
+                    (formByTeam[awayId] = []);
+
+                homeForm.push(
+                    homeScore > awayScore
+                        ? "W"
+                        : homeScore < awayScore
+                            ? "L"
+                            : "D"
+                );
+
+                awayForm.push(
+                    awayScore > homeScore
+                        ? "W"
+                        : awayScore < homeScore
+                            ? "L"
+                            : "D"
+                );
+            });
+
+            // Keep the 5 latest matches,
+            // displayed oldest to newest.
+            Object.keys(formByTeam).forEach(function (id) {
+                formByTeam[id] =
+                    formByTeam[id]
+                        .slice(0, 5)
+                        .reverse();
+            });
+
+            if (!approvedTeams.length) {
                 teamsContainer.innerHTML = `
-                    <div
-                        class="card"
-                        style="text-align:center;"
-                    >
-
-                        <h3>
-                            ⚽ No Registered Teams Yet
-                        </h3>
-
+                    <div class="card" style="text-align:center;">
+                        <h3>⚽ No Registered Teams Yet</h3>
                         <p>
-                            Approved teams will appear
-                            here once they are registered
-                            and approved by the administrator.
+                            Approved teams will appear here
+                            once they are registered and approved.
                         </p>
-
                     </div>
                 `;
 
                 return;
             }
 
-
             teamsContainer.innerHTML = "";
 
+            approvedTeams.forEach(function (team) {
+                const approvedPlayers =
+                    (team.players || []).filter(
+                        function (player) {
+                            return player.registration_status === "Approved";
+                        }
+                    );
 
-            teams.forEach(
-                function (team) {
+                const shortName =
+                    String(team.short_name || "").trim();
 
-                    const approvedPlayers =
-                        (
-                            team.players ||
-                            []
-                        ).filter(
-                            function (player) {
+                const badgeText =
+                    shortName || teamInitials(team);
 
-                                return (
-                                    player.registration_status ===
-                                    "Approved"
-                                );
-                            }
-                        );
-
-
-                    const card =
-                        document.createElement(
-                            "div"
-                        );
-
-
-                    card.className =
-                        "card";
-
-
-                    card.innerHTML = `
-
-                        <div
-                            style="
-                                text-align:center;
-                                margin-bottom:15px;
-                            "
-                        >
-
-                            <div
-                                style="
-                                    width:85px;
-                                    height:85px;
-                                    border-radius:50%;
-                                    background:#f0f5f1;
-                                    display:flex;
-                                    align-items:center;
-                                    justify-content:center;
-                                    margin:0 auto 12px;
-                                    overflow:hidden;
-                                    border:3px solid #f5c542;
+                const badge = team.logo_url
+                    ? `
+                        <div class="team-card-badge">
+                            <img
+                                src="${escapeTeamHtml(team.logo_url)}"
+                                alt="${escapeTeamHtml(team.name)} logo"
+                                onerror="
+                                    this.style.display='none';
+                                    this.nextElementSibling.style.display='flex';
                                 "
                             >
+                            <span class="team-badge-fallback">
+                                ${escapeTeamHtml(badgeText)}
+                            </span>
+                        </div>
+                    `
+                    : `
+                        <div class="team-card-badge">
+                            ${escapeTeamHtml(badgeText)}
+                        </div>
+                    `;
 
-                                <span
-                                    style="
-                                        font-size:40px;
-                                    "
-                                >
-                                    ⚽
-                                </span>
+                const card =
+                    document.createElement("div");
 
-                            </div>
+                card.className = "card team-card";
 
+                card.innerHTML = `
+                    <div class="team-card-layout">
+
+                        ${badge}
+
+                        <div class="team-card-details">
 
                             <h3>
-                                ⚽
-                                ${escapeTeamHtml(
-                                    team.name
-                                )}
+                                ${escapeTeamHtml(team.name)}
                             </h3>
 
-                        </div>
+                            <p>
+                                📍 <strong>Location:</strong>
+                                ${escapeTeamHtml(team.location || "Not provided")}
+                            </p>
 
+                            <p>
+                                👔 <strong>Coach:</strong>
+                                ${escapeTeamHtml(team.coach_name || "Not provided")}
+                            </p>
 
-                        ${
-                            team.short_name
-                            ? `
-                                <p>
-                                    <strong>
-                                        Short Name:
-                                    </strong>
-                                    ${escapeTeamHtml(
-                                        team.short_name
-                                    )}
-                                </p>
-                            `
-                            : ""
-                        }
+                            <p>
+                                🧑‍✈️ <strong>Captain:</strong>
+                                ${escapeTeamHtml(team.captain_name || "Not provided")}
+                            </p>
 
+                            <p>
+                                👥 <strong>Players:</strong>
+                                ${approvedPlayers.length}
+                            </p>
 
-                        <p>
-                            <strong>
-                                📍 Location:
-                            </strong>
-
-                            ${escapeTeamHtml(
-                                team.location ||
-                                "Not provided"
-                            )}
-                        </p>
-
-
-                        <p>
-                            <strong>
-                                👔 Coach:
-                            </strong>
-
-                            ${escapeTeamHtml(
-                                team.coach_name ||
-                                "Not provided"
-                            )}
-                        </p>
-
-
-                        <p>
-                            <strong>
-                                🧑‍✈️ Captain:
-                            </strong>
-
-                            ${escapeTeamHtml(
-                                team.captain_name ||
-                                "Not provided"
-                            )}
-                        </p>
-
-
-                        <p>
-                            <strong>
-                                👥 Players:
-                            </strong>
-
-                            ${approvedPlayers.length}
-                        </p>
-
-
-                        <div
-                            style="
-                                margin-top:18px;
-                            "
-                        >
+                            <div class="team-form">
+                                ${renderForm(
+                                    formByTeam[String(team.id)] || []
+                                )}
+                            </div>
 
                             <a
-                                href="team.html?id=${encodeURIComponent(
-                                    team.id
-                                )}"
-                                class="btn btn-gold"
+                                href="team.html?id=${encodeURIComponent(team.id)}"
+                                class="btn btn-gold team-view-button"
                             >
                                 View Team
                             </a>
 
                         </div>
-                    `;
 
+                    </div>
+                `;
 
-                    teamsContainer.appendChild(
-                        card
-                    );
-                }
-            );
-
+                teamsContainer.appendChild(card);
+            });
 
         } catch (error) {
-
             console.error(
                 "LOAD APPROVED TEAMS ERROR:",
                 error
             );
 
-
             teamsContainer.innerHTML = `
-                <div
-                    class="card"
-                    style="text-align:center;"
-                >
-
-                    <h3>
-                        ⚠️ Unable to Load Teams
-                    </h3>
-
-                    <p>
-                        Please try again later.
-                    </p>
-
+                <div class="card" style="text-align:center;">
+                    <h3>⚠️ Unable to Load Teams</h3>
+                    <p>Please try again later.</p>
                 </div>
             `;
         }
-
-
-        function escapeTeamHtml(
-            value
-        ) {
-
-            return String(
-                value ?? ""
-            )
-                .replace(
-                    /&/g,
-                    "&amp;"
-                )
-                .replace(
-                    /</g,
-                    "&lt;"
-                )
-                .replace(
-                    />/g,
-                    "&gt;"
-                )
-                .replace(
-                    /"/g,
-                    "&quot;"
-                )
-                .replace(
-                    /'/g,
-                    "&#039;"
-                );
-        }
-
     }
-);
 
+    window.loadRegisteredTeams =
+        loadRegisteredTeams;
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        loadRegisteredTeams
+    );
+
+})();
 </script>
 
 
