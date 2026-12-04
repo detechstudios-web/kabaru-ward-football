@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Kabaru Ward Football</title>
+    <meta name="description" content="Learn about Kabaru Ward Football, our mission, vision and commitment to organised grassroots football in Kabaru Ward.">
+    <link rel="canonical" href="https://detechstudios-web.github.io/kabaru-ward-football/about.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="About Us | Kabaru Ward Football">
+    <meta property="og:description" content="Discover the purpose, values and services of Kabaru Ward Football.">
+    <meta property="og:url" content="https://detechstudios-web.github.io/kabaru-ward-football/about.html">
+    <meta property="og:site_name" content="Kabaru Ward Football">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="About Us | Kabaru Ward Football">
+    <meta name="twitter:description" content="Discover the purpose, values and services of Kabaru Ward Football.">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green-dark: #04351f;
+            --green: #075b35;
+            --green-light: #0b7545;
+            --gold: #f5c542;
+            --gold-light: #ffe082;
+            --white: #ffffff;
+            --cream: #f7f8f5;
+            --light: #eef3ef;
+            --text: #173025;
+            --muted: #68776f;
+            --border: #dce6df;
+            --shadow: 0 10px 30px rgba(4, 53, 31, 0.08);
+            --radius: 18px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; }
+        .container { width: 92%; max-width: 1180px; margin: 0 auto; }
+
+        header {
+            background: var(--green-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 18px rgba(0,0,0,.12);
+        }
+
+        .navbar {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 900;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .brand-ball {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--green-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            opacity: .9;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active { color: var(--gold); }
+
+        .hero {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: white;
+            padding: 82px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "⚽";
+            position: absolute;
+            right: 5%;
+            bottom: -35px;
+            font-size: 190px;
+            opacity: .06;
+        }
+
+        .hero-content { max-width: 800px; position: relative; z-index: 1; }
+
+        .hero-kicker {
+            color: var(--gold-light);
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 7vw, 64px);
+            line-height: 1.08;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span { color: var(--gold); }
+
+        .hero p {
+            color: rgba(255,255,255,.88);
+            font-size: 18px;
+            max-width: 720px;
+        }
+
+        section { padding: 68px 0; }
+
+        .section-title { text-align: center; margin-bottom: 34px; }
+
+        .section-kicker {
+            display: inline-block;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 7px;
+        }
+
+        .section-title h2 {
+            color: var(--green-dark);
+            font-size: 32px;
+            line-height: 1.2;
+            margin-bottom: 9px;
+        }
+
+        .section-title p {
+            color: var(--muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .intro-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            max-width: 950px;
+            margin: -28px auto 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .intro-card p { color: var(--muted); font-size: 16px; }
+        .intro-card p + p { margin-top: 12px; }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .info-card .icon { font-size: 32px; margin-bottom: 12px; }
+        .info-card h3 { color: var(--green-dark); font-size: 22px; margin-bottom: 9px; }
+        .info-card p { color: var(--muted); }
+
+        #what-we-do { background: #f0f5f1; }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .service-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: transform .2s ease;
+        }
+
+        .service-card:hover { transform: translateY(-4px); }
+        .service-icon { font-size: 30px; margin-bottom: 12px; }
+        .service-card h3 { color: var(--green-dark); font-size: 18px; margin-bottom: 8px; }
+        .service-card p { color: var(--muted); font-size: 14px; }
+
+        .transfer-note {
+            margin-top: 22px;
+            padding: 20px 22px;
+            border-radius: 14px;
+            background: #fff8df;
+            border: 1px solid #f1df9f;
+            color: #5c4b16;
+            font-size: 14px;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+        }
+
+        .value-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 14px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            color: var(--green-dark);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .value-item span { display: block; font-size: 27px; margin-bottom: 8px; }
+
+        .cta {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .cta h2 { font-size: clamp(26px, 4vw, 36px); margin-bottom: 10px; }
+        .cta p { color: rgba(255,255,255,.85); max-width: 650px; margin: 0 auto 22px; }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 19px;
+            font-weight: 800;
+            transition: .2s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+        .btn-gold { background: var(--gold); color: var(--green-dark); }
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255,255,255,.8);
+            margin-left: 8px;
+        }
+
+        footer {
+            background: #022817;
+            color: rgba(255,255,255,.82);
+            text-align: center;
+            padding: 28px 0;
+            font-size: 14px;
+        }
+
+        footer strong { color: white; }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 12px 0;
+        }
+        .footer-links a { color: var(--gold-light); font-weight: 700; }
+        .footer-links a:hover { color: white; }
+
+        @media (max-width: 900px) {
+            .navbar { align-items: flex-start; flex-direction: column; padding: 14px 0; gap: 12px; }
+            .nav-links { gap: 12px 17px; }
+            .service-grid { grid-template-columns: repeat(2, 1fr); }
+            .values-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .hero { padding: 65px 0; }
+            .hero p { font-size: 16px; }
+            section { padding: 52px 0; }
+            .section-title h2 { font-size: 27px; }
+            .two-column, .service-grid { grid-template-columns: 1fr; }
+            .values-grid { grid-template-columns: repeat(2, 1fr); }
+            .intro-card { padding: 23px; }
+            .btn { display: block; text-align: center; width: 100%; }
+            .btn-outline { margin: 10px 0 0; }
+        }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      "name": "About Kabaru Ward Football",
+      "url": "https://detechstudios-web.github.io/kabaru-ward-football/about.html",
+      "description": "Learn about Kabaru Ward Football, its mission, vision and grassroots football services."
+    }
+    </script>
+</head>
+
+<body>
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="brand">
+                <span class="brand-ball">⚽</span>
+                <span>KABARU FOOTBALL</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#table">Table</a></li>
+                <li><a href="index.html#fixtures">Fixtures</a></li>
+                <li><a href="index.html#results">Results</a></li>
+                <li><a href="index.html#teams">Teams</a></li>
+                <li><a href="index.html#register">Register</a></li>
+                <li><a href="team-login.html">Team Portal</a></li>
+                <li><a href="free-agents.html">Free Agents</a></li>
+                <li><a href="about.html" class="active" aria-current="page">About Us</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-kicker">KABARU WARD • FOOTBALL COMMUNITY</div>
+                    <h1>About <span>Kabaru Ward Football.</span></h1>
+                    <p>Supporting a more organised, connected and visible grassroots football community in Kabaru Ward.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="intro-card">
+                <p><strong>Kabaru Ward Football</strong> is a grassroots football platform dedicated to supporting and promoting football within Kabaru Ward. It provides a central place for teams, players and supporters to follow local football activities and stay informed about competitions.</p>
+                <p>Through accessible digital tools and organised football information, the platform aims to make local competitions easier to manage and easier for the community to follow.</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-kicker">OUR PURPOSE</span>
+                    <h2>Mission &amp; Vision</h2>
+                    <p>The direction that guides our work in grassroots football.</p>
+                </div>
+
+                <div class="two-column">
+                    <article class="info-card">
+                        <div class="icon">🎯</div>
+                        <h3>Our Mission</h3>
+                        <p>To make grassroots football easier to organise, follow and manage through accessible digital tools, reliable competition information and improved connections between teams and players.</p>
+                    </article>
+
+                    <article class="info-card">
+                        <div class="icon">🌍</div>
+                        <h3>Our Vision</h3>
+                        <p>To contribute to a vibrant, organised and inclusive grassroots football community where local talent has opportunities to participate, develop and be recognised.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="what-we-do">
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-kicker">WHAT WE DO</span>
+                    <h2>Supporting the Game</h2>
+                    <p>Digital tools and organised information to support teams, players and local football competitions.</p>
+                </div>
+
+                <div class="service-grid">
+                    <article class="service-card">
+                        <div class="service-icon">🏆</div>
+                        <h3>Competition Management</h3>
+                        <p>Support the organisation and management of local football leagues and tournaments.</p>
+                    </article>
+
+                    <article class="service-card">
+                        <div class="service-icon">📅</div>
+                        <h3>Fixtures, Results &amp; Standings</h3>
+                        <p>Publish match schedules, results and updated competition tables so supporters can follow the action.</p>
+                    </article>
+
+                    <article class="service-card">
+                        <div class="service-icon">👥</div>
+                        <h3>Team &amp; Player Profiles</h3>
+                        <p>Give teams and players a digital presence through profiles and available performance records.</p>
+                    </article>
+
+                    <article class="service-card">
+                        <div class="service-icon">🔄</div>
+                        <h3>Player Transfers &amp; Movement</h3>
+                        <p>Facilitate player transfers, releases and movement between teams through a structured request and approval process.</p>
+                    </article>
+
+                    <article class="service-card">
+                        <div class="service-icon">📋</div>
+                        <h3>Squad Management</h3>
+                        <p>Support team registration, player records and competition squad management.</p>
+                    </article>
+
+                    <article class="service-card">
+                        <div class="service-icon">📢</div>
+                        <h3>Football Information &amp; Visibility</h3>
+                        <p>Make grassroots football information more accessible to teams, players, supporters and the wider community.</p>
+                    </article>
+                </div>
+
+                <div class="transfer-note">
+                    <strong>How player movement is handled:</strong>
+                    Player movement requests follow the platform's approval process. Where required, the current team is given an opportunity to respond, and the administrator gives final approval before official player records are changed.
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-kicker">WHAT GUIDES US</span>
+                    <h2>Our Values</h2>
+                    <p>The principles we aim to uphold in supporting grassroots football.</p>
+                </div>
+
+                <div class="values-grid">
+                    <div class="value-item"><span>🤝</span>Fair Play &amp; Integrity</div>
+                    <div class="value-item"><span>🔍</span>Transparency &amp; Accountability</div>
+                    <div class="value-item"><span>🏘️</span>Community Participation</div>
+                    <div class="value-item"><span>🫱🏽‍🫲🏾</span>Respect &amp; Sportsmanship</div>
+                    <div class="value-item"><span>🌱</span>Development of Local Talent</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="container">
+                <h2>Be Part of the Football Community</h2>
+                <p>Are you part of a team in Kabaru Ward? Explore the platform and find out how to take part in local football activities.</p>
+                <a href="index.html#register" class="btn btn-gold">Register a Team</a>
+                <a href="index.html" class="btn btn-outline">Explore the Website</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 <strong>Kabaru Ward Football</strong>. Built for the football community of Kabaru Ward.</p>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="index.html#register">Team Registration</a>
+                <a href="team-login.html">Team Portal</a>
+                <a href="free-agents.html">Free Agents</a>
+            </div>
+            <p>⚽ Play. Compete. Represent Kabaru.</p>
+        </div>
+    </footer>
+</body>
+</html>
