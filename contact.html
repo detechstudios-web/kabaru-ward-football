@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact Us | Kabaru Ward Football</title>
+
+    <meta name="description" content="Contact Kabaru Ward Football for team registration, player registration, competitions and general enquiries.">
+
+    <link rel="canonical" href="https://detechstudios-web.github.io/kabaru-ward-football/contact.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contact Us | Kabaru Ward Football">
+    <meta property="og:description" content="Get in touch with Kabaru Ward Football.">
+    <meta property="og:url" content="https://detechstudios-web.github.io/kabaru-ward-football/contact.html">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green-dark: #04351f;
+            --green: #075b35;
+            --green-light: #0b7545;
+            --gold: #f5c542;
+            --gold-light: #ffe082;
+            --cream: #f7f8f5;
+            --white: #ffffff;
+            --text: #173025;
+            --muted: #68776f;
+            --border: #dce6df;
+            --shadow: 0 10px 30px rgba(4,53,31,.08);
+            --radius: 18px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1180px;
+            margin: auto;
+        }
+
+        header {
+            background: var(--green-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 18px rgba(0,0,0,.12);
+        }
+
+        .navbar {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 900;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .brand-ball {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--green-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            opacity: .9;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--gold);
+        }
+
+        .hero {
+            background: linear-gradient(
+                135deg,
+                var(--green-dark),
+                var(--green)
+            );
+            color: white;
+            padding: 75px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "⚽";
+            position: absolute;
+            right: 5%;
+            bottom: -35px;
+            font-size: 190px;
+            opacity: .06;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-kicker {
+            color: var(--gold-light);
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 7vw, 58px);
+            line-height: 1.1;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.88);
+            font-size: 17px;
+            max-width: 650px;
+        }
+
+        .contact-section {
+            padding: 65px 0;
+        }
+
+        .intro {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 35px;
+        }
+
+        .intro h2 {
+            color: var(--green-dark);
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .intro p {
+            color: var(--muted);
+        }
+
+        .contact-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 35px;
+            max-width: 750px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .contact-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .contact-card h3 {
+            color: var(--green-dark);
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .contact-card p {
+            color: var(--muted);
+            margin-bottom: 22px;
+        }
+
+        .contact-details {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            padding: 17px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .contact-details strong {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .contact-details a {
+            color: var(--green);
+            font-weight: 800;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-weight: 800;
+            transition: .2s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-whatsapp {
+            background: #128c4a;
+            color: white;
+        }
+
+        .btn-email {
+            background: var(--gold);
+            color: var(--green-dark);
+        }
+
+        .help-section {
+            background: #eef3ef;
+            padding: 55px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-title h2 {
+            color: var(--green-dark);
+            font-size: 29px;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .help-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .help-item span {
+            font-size: 27px;
+        }
+
+        .help-item h3 {
+            color: var(--green-dark);
+            font-size: 17px;
+            margin: 8px 0;
+        }
+
+        .help-item p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .closing {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .closing h2 {
+            color: var(--green-dark);
+            margin-bottom: 8px;
+        }
+
+        .closing p {
+            color: var(--muted);
+        }
+
+        footer {
+            background: #022817;
+            color: rgba(255,255,255,.82);
+            text-align: center;
+            padding: 28px 0;
+            font-size: 14px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 12px 0;
+        }
+
+        .footer-links a {
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 14px 0;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 12px 17px;
+            }
+
+            .help-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 60px 0;
+            }
+
+            .contact-section {
+                padding: 45px 0;
+            }
+
+            .contact-card {
+                padding: 23px;
+            }
+
+            .help-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                display: block;
+                margin: 10px 0;
+            }
+        }
+    </style>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "Contact Kabaru Ward Football",
+        "url": "https://detechstudios-web.github.io/kabaru-ward-football/contact.html",
+        "description": "Contact Kabaru Ward Football for enquiries and assistance."
+    }
+    </script>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+
+        <a href="index.html" class="brand">
+            <span class="brand-ball">⚽</span>
+            <span>KABARU FOOTBALL</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#table">Table</a></li>
+            <li><a href="index.html#fixtures">Fixtures</a></li>
+            <li><a href="index.html#results">Results</a></li>
+            <li><a href="index.html#teams">Teams</a></li>
+            <li><a href="index.html#register">Register</a></li>
+            <li><a href="team-login.html">Team Portal</a></li>
+            <li><a href="free-agents.html">Free Agents</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html" class="active" aria-current="page">Contact</a></li>
+        </ul>
+
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+
+                <div class="hero-kicker">
+                    KABARU WARD • FOOTBALL COMMUNITY
+                </div>
+
+                <h1>
+                    Contact <span>Kabaru Ward Football.</span>
+                </h1>
+
+                <p>
+                    Have a question or need assistance?
+                    Get in touch with the Kabaru Ward Football
+                    Administrator.
+                </p>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section">
+
+        <div class="container">
+
+            <div class="intro">
+                <h2>We Are Here to Help</h2>
+                <p>
+                    Whether you represent a team, are a player
+                    or simply want to learn more about KWF,
+                    feel free to contact us.
+                </p>
+            </div>
+
+            <div class="contact-card">
+
+                <div class="contact-icon">📞</div>
+
+                <h3>Contact the Administrator</h3>
+
+                <p>
+                    Reach us directly through phone,
+                    WhatsApp or email.
+                </p>
+
+                <div class="contact-details">
+                    <strong>PHONE / WHATSAPP</strong>
+                    <a href="tel:+254759251193">
+                        0759251193
+                    </a>
+                </div>
+
+                <div class="contact-details">
+                    <strong>EMAIL ADDRESS</strong>
+                    <a href="mailto:kabaruwardfootball@gmail.com">
+                        kabaruwardfootball@gmail.com
+                    </a>
+                </div>
+
+                <a
+                    href="https://wa.me/254759251193"
+                    class="btn btn-whatsapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    💬 Chat on WhatsApp
+                </a>
+
+                <a
+                    href="mailto:kabaruwardfootball@gmail.com"
+                    class="btn btn-email"
+                >
+                    ✉ Send an Email
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="help-section">
+
+        <div class="container">
+
+            <div class="section-title">
+                <h2>How Can We Help?</h2>
+            </div>
+
+            <div class="help-grid">
+
+                <article class="help-item">
+                    <span>⚽</span>
+                    <h3>Team Registration</h3>
+                    <p>
+                        Assistance with team registration,
+                        applications and approval.
+                    </p>
+                </article>
+
+                <article class="help-item">
+                    <span>👤</span>
+                    <h3>Player Registration</h3>
+                    <p>
+                        Questions about player registration,
+                        releases and transfers.
+                    </p>
+                </article>
+
+                <article class="help-item">
+                    <span>🏆</span>
+                    <h3>Competitions</h3>
+                    <p>
+                        Enquiries about competition entry,
+                        fixtures and results.
+                    </p>
+                </article>
+
+                <article class="help-item">
+                    <span>💻</span>
+                    <h3>Technical Support</h3>
+                    <p>
+                        Assistance with website access,
+                        team accounts and platform issues.
+                    </p>
+                </article>
+
+                <article class="help-item">
+                    <span>📢</span>
+                    <h3>General Enquiries</h3>
+                    <p>
+                        Questions, suggestions and feedback
+                        about Kabaru Ward Football.
+                    </p>
+                </article>
+
+                <article class="help-item">
+                    <span>🤝</span>
+                    <h3>Community Engagement</h3>
+                    <p>
+                        Get in touch about supporting and
+                        participating in local football.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="closing">
+        <div class="container">
+            <h2>Kabaru Ward Football</h2>
+            <p>Play. Compete. Represent Kabaru.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+
+        <p>
+            © 2026 <strong>Kabaru Ward Football</strong>.
+            Built for the football community of Kabaru Ward.
+        </p>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+            <a href="index.html#register">Team Registration</a>
+            <a href="team-login.html">Team Portal</a>
+            <a href="free-agents.html">Free Agents</a>
+        </div>
+
+        <p>⚽ Play. Compete. Represent Kabaru.</p>
+
+    </div>
+</footer>
+
+</body>
+</html>
