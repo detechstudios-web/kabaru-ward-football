@@ -390,6 +390,70 @@ header {
         var(--gold);
 }
 
+/* MORE DROPDOWN */
+
+.nav-more {
+    position: relative;
+}
+
+.nav-more-button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 8px 0;
+}
+
+.nav-more-button:hover,
+.nav-more-button[aria-expanded="true"] {
+    color: var(--gold);
+}
+
+.nav-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 190px;
+    list-style: none;
+    background: var(--green-dark);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.2);
+}
+
+.nav-more.open .nav-dropdown {
+    display: block;
+}
+
+.nav-dropdown li a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+.nav-dropdown li a:hover {
+    background: var(--green);
+    color: var(--gold);
+}
+
+@media (max-width: 700px) {
+    .nav-more {
+        position: relative;
+    }
+
+    .nav-dropdown {
+        right: 0;
+        left: auto;
+        z-index: 1001;
+    }
+}
+
 
 /* ========================================
    HERO
