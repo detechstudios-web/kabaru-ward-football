@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>How to Participate | Kabaru Ward Football</title>
+    <meta name="description" content="Find out how teams and players can register, get approved and participate in Kabaru Ward Football.">
+
+    <link rel="canonical" href="https://detechstudios-web.github.io/kabaru-ward-football/how-to-participate.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="How to Participate | Kabaru Ward Football">
+    <meta property="og:description" content="Learn how teams and players can become part of Kabaru Ward Football.">
+    <meta property="og:url" content="https://detechstudios-web.github.io/kabaru-ward-football/how-to-participate.html">
+    <meta property="og:site_name" content="Kabaru Ward Football">
+    <meta name="twitter:card" content="summary">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green-dark: #04351f;
+            --green: #075b35;
+            --green-light: #0b7545;
+            --gold: #f5c542;
+            --gold-light: #ffe082;
+            --cream: #f7f8f5;
+            --text: #173025;
+            --muted: #68776f;
+            --border: #dce6df;
+            --shadow: 0 10px 30px rgba(4,53,31,.08);
+            --radius: 18px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--green-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 18px rgba(0,0,0,.12);
+        }
+
+        .navbar {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 900;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .brand-ball {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--green-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: .9;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--gold);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: white;
+            padding: 82px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "⚽";
+            position: absolute;
+            right: 5%;
+            bottom: -35px;
+            font-size: 190px;
+            opacity: .06;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-kicker {
+            color: var(--gold-light);
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 7vw, 64px);
+            line-height: 1.08;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.88);
+            font-size: 18px;
+            max-width: 720px;
+        }
+
+        section {
+            padding: 55px 0;
+        }
+
+        .intro-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            max-width: 950px;
+            margin: -28px auto 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .intro-card p {
+            color: var(--muted);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-kicker {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+        }
+
+        .section-title h2 {
+            color: var(--green-dark);
+            font-size: 32px;
+            margin: 7px 0;
+        }
+
+        .section-title p {
+            color: var(--muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 27px;
+            box-shadow: var(--shadow);
+        }
+
+        .info-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3 {
+            color: var(--green-dark);
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .info-card p,
+        .info-card li {
+            color: var(--muted);
+        }
+
+        .info-card ol,
+        .info-card ul {
+            padding-left: 21px;
+            margin-top: 12px;
+        }
+
+        .info-card li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #fff8df;
+            border: 1px solid #f1df9f;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 22px;
+            color: #5c4b16;
+        }
+
+        .highlight strong {
+            color: #493b12;
+        }
+
+        #movement {
+            background: #f0f5f1;
+        }
+
+        .cta {
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .cta h2 {
+            font-size: clamp(26px, 4vw, 36px);
+            margin-bottom: 10px;
+        }
+
+        .cta p {
+            color: rgba(255,255,255,.85);
+            max-width: 650px;
+            margin: 0 auto 22px;
+        }
+
+        .btn {
+            display: inline-block;
+            border-radius: 10px;
+            padding: 12px 19px;
+            font-weight: 800;
+            transition: .2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--green-dark);
+        }
+
+        .btn-outline {
+            color: white;
+            border: 2px solid rgba(255,255,255,.8);
+            margin-left: 8px;
+        }
+
+        footer {
+            background: #022817;
+            color: rgba(255,255,255,.82);
+            text-align: center;
+            padding: 28px 0;
+            font-size: 14px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 12px 0;
+        }
+
+        .footer-links a {
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 14px 0;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 12px 17px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 65px 0;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title h2 {
+                font-size: 27px;
+            }
+
+            .intro-card {
+                padding: 22px;
+            }
+
+            .btn {
+                display: block;
+                text-align: center;
+                width: 100%;
+            }
+
+            .btn-outline {
+                margin: 10px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="brand">
+            <span class="brand-ball">⚽</span>
+            <span>KABARU FOOTBALL</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#table">Table</a></li>
+            <li><a href="index.html#fixtures">Fixtures</a></li>
+            <li><a href="index.html#results">Results</a></li>
+            <li><a href="index.html#teams">Teams</a></li>
+            <li><a href="index.html#register">Register</a></li>
+            <li><a href="team-login.html">Team Portal</a></li>
+            <li><a href="free-agents.html">Free Agents</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-to-participate.html" class="active" aria-current="page">How to Participate</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-kicker">KABARU WARD • JOIN THE GAME</div>
+                <h1>How to <span>Participate.</span></h1>
+                <p>Find out how teams and players can register, get approved and become part of Kabaru Ward Football.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="intro-card">
+            <p><strong>Kabaru Ward Football</strong> welcomes football teams and players who want to participate in organised grassroots football within Kabaru Ward. Whether you are registering a team, joining an existing team or looking to participate in an upcoming competition, this page explains how to get started.</p>
+        </div>
+    </div>
+
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <span class="section-kicker">GETTING STARTED</span>
+                <h2>Join Kabaru Ward Football</h2>
+                <p>Follow the relevant process depending on whether you are registering a team or joining as a player.</p>
+            </div>
+
+            <div class="steps-grid">
+                <article class="info-card">
+                    <div class="icon">👥</div>
+                    <h3>1. For Teams</h3>
+                    <p>Teams interested in joining Kabaru Ward Football should:</p>
+                    <ol>
+                        <li>Open the Team Registration section on the website.</li>
+                        <li>Complete the team registration form and provide the requested details.</li>
+                        <li>Submit the registration for administrator review.</li>
+                        <li>Wait for confirmation and approval from the Kabaru Ward Football administrator.</li>
+                    </ol>
+                    <p>Once approved, a team becomes part of the platform and can manage its team activities through its team portal.</p>
+                </article>
+
+                <article class="info-card">
+                    <div class="icon">⚽</div>
+                    <h3>2. For Players</h3>
+                    <p>Players interested in participating should join or be registered under a team.</p>
+                    <ol>
+                        <li>Identify a team you wish to represent.</li>
+                        <li>Contact the team leadership about joining.</li>
+                        <li>The team submits your player registration through its registration process.</li>
+                        <li>Your registration is reviewed by the Kabaru Ward Football administrator.</li>
+                        <li>Once approved, your official player profile is added to the platform.</li>
+                    </ol>
+                    <p>Kabaru Ward Football operates an Open Age competition framework. Team squads may contain a maximum of 26 players, subject to applicable competition rules.</p>
+                </article>
+            </div>
+
+            <div class="highlight">
+                <strong>Important:</strong> Registering a team does not automatically enter it into a competition. Team registration and competition participation are separate processes.
+            </div>
+        </div>
+    </section>
+
+    <section id="approval">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-kicker">OFFICIAL REGISTRATION</span>
+                <h2>3. Registration and Approval</h2>
+                <p>All team and player registrations are subject to administrator review and approval.</p>
+            </div>
+
+            <div class="info-card">
+                <p>Submitting a registration does not mean it has automatically been accepted. Only approved teams and players become official records on the platform.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="competitions">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-kicker">TAKE PART</span>
+                <h2>4. Joining Competitions</h2>
+                <p>Approved teams may apply to participate in available Kabaru Ward Football competitions.</p>
+            </div>
+
+            <div class="info-card">
+                <p>Each competition may have its own registration period, participation requirements and rules. Teams should review the relevant competition information before applying.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="movement">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-kicker">PLAYER MANAGEMENT</span>
+                <h2>5. Player Transfers and Releases</h2>
+                <p>Player movement follows an official request and approval process.</p>
+            </div>
+
+            <div class="info-card">
+                <ul>
+                    <li>A team may submit a player release request.</li>
+                    <li>A player transfer request must follow the required team approval process.</li>
+                    <li>The administrator gives the final approval for official player movement.</li>
+                    <li>A player's official team record is not changed until the required approvals are completed.</li>
+                </ul>
+                <p>These procedures help maintain accurate player records and fair competition.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>6. Need Assistance?</h2>
+            <p>For help with team registration, player registration, competition participation or any other matter, contact the Kabaru Ward Football administrator.</p>
+            <a href="index.html#register" class="btn btn-gold">Register a Team</a>
+            <a href="contact.html" class="btn btn-outline">Contact Us</a>
+            <p style="margin-top:22px;">
+                <strong>Telephone / WhatsApp:</strong> 0759251193<br>
+                <strong>Email:</strong> kabaruwardfootball@gmail.com
+            </p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <p>© 2026 <strong>Kabaru Ward Football</strong>. Built for the football community of Kabaru Ward.</p>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="how-to-participate.html">How to Participate</a>
+            <a href="index.html#register">Team Registration</a>
+            <a href="team-login.html">Team Portal</a>
+            <a href="free-agents.html">Free Agents</a>
+            <a href="contact.html">Contact</a>
+        </div>
+
+        <p>⚽ Play. Compete. Represent Kabaru.</p>
+    </div>
+</footer>
+
+</body>
+</html>
