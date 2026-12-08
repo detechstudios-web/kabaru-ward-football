@@ -4260,6 +4260,48 @@ footer strong {
 </script>
 
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const more = document.querySelector(".nav-more");
+    const button = document.querySelector(".nav-more-button");
+
+    if (!more || !button) return;
+
+    button.addEventListener("click", function () {
+        const isOpen = more.classList.toggle("open");
+
+        button.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!more.contains(event.target)) {
+            more.classList.remove("open");
+            button.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            more.classList.remove("open");
+            button.setAttribute("aria-expanded", "false");
+            button.focus();
+        }
+    });
+
+    more.querySelectorAll(".nav-dropdown a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            more.classList.remove("open");
+            button.setAttribute("aria-expanded", "false");
+        });
+    });
+
+});
+</script>
+
 </body>
 
 </html>
