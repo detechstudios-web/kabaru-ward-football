@@ -2661,7 +2661,201 @@ footer strong {
 
 }
 
+/* ========================================
+   HEADER SEARCH BUTTON
+======================================== */
 
+.navbar {
+    position: relative;
+}
+
+.nav-search-button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.nav-search-button:hover {
+    background: var(--gold);
+    color: var(--green-dark);
+}
+
+.nav-search-button svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* SEARCH POPUP */
+
+.directory-search-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    background: rgba(0, 0, 0, .72);
+    padding: 30px 15px;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.directory-search-overlay.open {
+    display: flex;
+}
+
+.directory-search-modal {
+    width: 100%;
+    max-width: 650px;
+    margin: 45px auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    overflow: hidden;
+}
+
+.directory-search-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.directory-search-heading h2 {
+    color: var(--green-dark);
+    font-size: 20px;
+}
+
+.directory-search-close {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.directory-search-close:hover {
+    color: var(--green);
+}
+
+.directory-search-content {
+    padding: 22px;
+}
+
+.directory-search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #cbd8cf;
+    border-radius: 10px;
+    padding: 0 14px;
+}
+
+.directory-search-input-wrap:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(7,91,53,.10);
+}
+
+.directory-search-input-wrap span {
+    font-size: 20px;
+}
+
+.directory-search-input-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    padding: 15px 0;
+    font-size: 16px;
+    background: transparent;
+    color: var(--text);
+}
+
+.directory-search-input-wrap input:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.directory-search-message {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 16px 4px 8px;
+}
+
+.directory-search-results {
+    max-height: 390px;
+    overflow-y: auto;
+    margin-top: 8px;
+}
+
+.directory-search-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    transition: background .2s ease;
+}
+
+.directory-search-result:hover {
+    background: var(--light);
+}
+
+.directory-search-result strong {
+    display: block;
+    color: var(--green-dark);
+    font-size: 15px;
+}
+
+.directory-search-result small {
+    display: block;
+    color: var(--muted);
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.directory-search-type {
+    flex-shrink: 0;
+    background: #e5f6ec;
+    color: var(--green);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+@media (max-width: 700px) {
+    .nav-search-button {
+        position: absolute;
+        top: 12px;
+        right: 0;
+    }
+
+    .directory-search-modal {
+        margin: 20px auto;
+    }
+
+    .directory-search-content {
+        padding: 16px;
+    }
+}
 
 </style>
 <script type="application/ld+json">
