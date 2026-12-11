@@ -2661,6 +2661,106 @@ footer strong {
 
 }
 
+/* ========================================
+   TEAM & PLAYER SEARCH
+======================================== */
+
+#directorySearch {
+    background: #f0f5f1;
+}
+
+.directory-search-box {
+    max-width: 700px;
+    margin: 0 auto;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 5px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+}
+
+.directory-search-box span {
+    font-size: 22px;
+}
+
+.directory-search-box input {
+    border: none;
+    box-shadow: none;
+    padding: 14px 5px;
+    font-size: 16px;
+    outline: none;
+}
+
+.directory-search-box input:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.directory-search-results {
+    max-width: 700px;
+    margin: 18px auto 0;
+}
+
+.directory-search-results > p {
+    text-align: center;
+    color: var(--muted);
+    padding: 15px;
+}
+
+.directory-search-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    color: var(--text);
+    transition: .2s ease;
+}
+
+.directory-search-result:hover {
+    border-color: var(--green);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.directory-search-result strong {
+    display: block;
+    color: var(--green-dark);
+}
+
+.directory-search-result small {
+    display: block;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.directory-search-result .search-type {
+    background: #e5f6ec;
+    color: var(--green);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+@media (max-width: 500px) {
+    .directory-search-result {
+        padding: 12px;
+    }
+
+    .directory-search-result strong {
+        font-size: 14px;
+    }
+}
+
 </style>
 <script type="application/ld+json">
 {
