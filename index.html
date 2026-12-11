@@ -4453,6 +4453,215 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const input = document.getElementById(
+        "directorySearchInput"
+    );
+
+    const results = document.getElementById(
+        "directorySearchResults"
+    );
+
+    if (!input || !results) return;
+
+    let approvedTeams = [];
+    let approvedPlayers = [];
+
+    function escapeSearchHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    try {
+
+        results.innerHTML = "<p>Preparing search...</p>";
+
+        // LOAD APPROVED TEAMS
+        const {
+            data: teams,
+            error: teamError
+        } = await supabaseClient
+            .from("teams")
+            .select("id, name, short_name")
+            .eq("registration_status", "Approved")
+            .order("name", { ascending: true });
+
+        if (teamError) throw teamError;
+
+        approvedTeams = teams || [];
+
+        // LOAD APPROVED PLAYERS FROM APPROVED TEAMS
+        if (approvedTeams.length) {
+
+            const teamIds = approvedTeams.map(
+                team => team.id
+            );
+
+            const {
+                data: players,
+                error: playerError
+            } = await supabaseClient
+                .from("players")
+                .select(`
+                    id,
+                    full_name,
+                    team_id,
+                    position,
+                    jersey_number
+                `)
+                .eq("registration_status", "Approved")
+                .in("team_id", teamIds)
+                .order("full_name", { ascending: true });
+
+            if (playerError) throw playerError;
+
+            approvedPlayers = players || [];
+        }
+
+        const teamMap = new Map(
+            approvedTeams.map(team => [
+                String(team.id),
+                team
+            ])
+        );
+
+        function searchDirectory() {
+
+            const query = input.value
+                .trim()
+                .toLowerCase();
+
+            if (!query) {
+
+                results.innerHTML = `
+                    <p>
+                        Start typing a team or player's name.
+                    </p>
+                `;
+
+                return;
+            }
+
+            const matchingTeams = approvedTeams.filter(
+                team =>
+                    (team.name || "").toLowerCase().includes(query) ||
+                    (team.short_name || "").toLowerCase().includes(query)
+            );
+
+            const matchingPlayers = approvedPlayers.filter(
+                player =>
+                    (player.full_name || "").toLowerCase().includes(query)
+            );
+
+            const matches = [
+                ...matchingTeams.map(team => ({
+                    type: "Team",
+                    name: team.name,
+                    details: team.short_name || "Kabaru Ward",
+                    url: "team.html?id=" + encodeURIComponent(team.id)
+                })),
+
+                ...matchingPlayers.map(player => {
+
+                    const team = teamMap.get(
+                        String(player.team_id)
+                    );
+
+                    return {
+                        type: "Player",
+                        name: player.full_name,
+                        details:
+                            (team ? team.name : "Registered Player") +
+                            (player.position ? " · " + player.position : "") +
+                            (player.jersey_number != null
+                                ? " · #" + player.jersey_number
+                                : ""),
+                        url: "player-profile.html?id=" +
+                            encodeURIComponent(player.id)
+                    };
+
+                })
+
+            ].slice(0, 10);
+
+            if (!matches.length) {
+
+                results.innerHTML = `
+                    <p>
+                        No matching teams or players found.
+                    </p>
+                `;
+
+                return;
+            }
+
+            results.innerHTML = matches.map(item => `
+                <a
+                    class="directory-search-result"
+                    href="${item.url}"
+                >
+                    <span>
+                        <strong>
+                            ${escapeSearchHtml(item.name)}
+                        </strong>
+
+                        <small>
+                            ${escapeSearchHtml(item.details)}
+                        </small>
+                    </span>
+
+                    <span class="search-type">
+                        ${item.type}
+                    </span>
+                </a>
+            `).join("");
+
+        }
+
+        input.addEventListener(
+            "input",
+            searchDirectory
+        );
+
+        if (!approvedTeams.length) {
+            results.innerHTML = `
+                <p>
+                    No approved teams or players are available yet.
+                </p>
+            `;
+        } else {
+            results.innerHTML = `
+                <p>
+                    Search by team name or player name.
+                </p>
+            `;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "DIRECTORY SEARCH ERROR:",
+            error
+        );
+
+        results.innerHTML = `
+            <p>
+                Search is temporarily unavailable.
+                Please try again later.
+            </p>
+        `;
+
+    }
+
+});
+</script>
+
 </body>
 
 </html>
