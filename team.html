@@ -159,7 +159,45 @@ header {
     margin-top: 10px;
     color: #e3eee8;
 }
+/* TEAM PROFILE SHARING */
 
+.team-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.team-share-btn {
+    border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.12);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.team-share-btn:hover {
+    background: rgba(255,255,255,.22);
+}
+
+.team-share-btn.primary {
+    background: var(--gold);
+    color: var(--green-dark);
+    border-color: var(--gold);
+}
+
+.team-share-btn.primary:hover {
+    background: var(--gold-light);
+}
+
+@media (max-width: 700px) {
+    .team-share-actions {
+        justify-content: center;
+    }
+}
 /* ================================
    STATS
 ================================ */
