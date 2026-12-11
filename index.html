@@ -2951,7 +2951,72 @@ footer strong {
     </div>
 
 </header>
+<!-- ========================================
+     TEAM & PLAYER SEARCH POPUP
+======================================== -->
 
+<div
+    class="directory-search-overlay"
+    id="directorySearchOverlay"
+    aria-hidden="true"
+>
+    <div
+        class="directory-search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="directorySearchTitle"
+    >
+
+        <div class="directory-search-heading">
+
+            <h2 id="directorySearchTitle">
+                Search
+            </h2>
+
+            <button
+                type="button"
+                class="directory-search-close"
+                id="closeDirectorySearch"
+                aria-label="Close search"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="directory-search-content">
+
+            <div class="directory-search-input-wrap">
+
+                <span>🔎</span>
+
+                <input
+                    type="search"
+                    id="directorySearchInput"
+                    placeholder="Search teams or players..."
+                    autocomplete="off"
+                    aria-label="Search teams and players"
+                >
+
+            </div>
+
+            <p
+                class="directory-search-message"
+                id="directorySearchMessage"
+                aria-live="polite"
+            >
+                Type at least 2 characters to search.
+            </p>
+
+            <div
+                class="directory-search-results"
+                id="directorySearchResults"
+            ></div>
+
+        </div>
+
+    </div>
+</div>
 
 <!-- ========================================
      HERO
@@ -4511,7 +4576,223 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    const openButton = document.getElementById("openDirectorySearch");
+    const closeButton = document.getElementById("closeDirectorySearch");
+    const overlay = document.getElementById("directorySearchOverlay");
+    const input = document.getElementById("directorySearchInput");
+    const message = document.getElementById("directorySearchMessage");
+    const results = document.getElementById("directorySearchResults");
+
+    if (!openButton || !closeButton || !overlay || !input) return;
+
+    let approvedTeams = [];
+    let searchLoaded = false;
+    let loadingSearch = false;
+
+    function escapeSearchHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    async function loadSearchData() {
+
+        if (searchLoaded || loadingSearch) return;
+
+        loadingSearch = true;
+        message.textContent = "Loading teams and players...";
+
+        try {
+
+            const { data, error } = await supabaseClient
+                .from("teams")
+                .select(`
+                    id,
+                    name,
+                    short_name,
+                    players (
+                        id,
+                        full_name,
+                        position,
+                        jersey_number,
+                        registration_status
+                    )
+                `)
+                .eq("registration_status", "Approved")
+                .order("name", { ascending: true });
+
+            if (error) throw error;
+
+            approvedTeams = data || [];
+            searchLoaded = true;
+
+            message.textContent = "Type at least 2 characters to search.";
+
+        } catch (error) {
+
+            console.error("DIRECTORY SEARCH ERROR:", error);
+
+            message.textContent =
+                "Search is temporarily unavailable. Please try again.";
+
+        } finally {
+
+            loadingSearch = false;
+
+        }
+    }
+
+    function searchDirectory() {
+
+        const query = input.value.trim().toLowerCase();
+
+        results.innerHTML = "";
+
+        if (query.length < 2) {
+            message.textContent = "Type at least 2 characters to search.";
+            return;
+        }
+
+        if (!searchLoaded) {
+            message.textContent = "Loading search data...";
+            return;
+        }
+
+        const matches = [];
+
+        approvedTeams.forEach(function (team) {
+
+            if (
+                (team.name || "").toLowerCase().includes(query) ||
+                (team.short_name || "").toLowerCase().includes(query)
+            ) {
+
+                matches.push({
+                    type: "TEAM",
+                    name: team.name,
+                    details: team.short_name || "Kabaru Ward",
+                    url: "team.html?id=" + encodeURIComponent(team.id)
+                });
+
+            }
+
+            (team.players || []).forEach(function (player) {
+
+                if (
+                    player.registration_status !== "Approved" ||
+                    !(player.full_name || "").toLowerCase().includes(query)
+                ) {
+                    return;
+                }
+
+                matches.push({
+                    type: "PLAYER",
+                    name: player.full_name,
+                    details:
+                        team.name +
+                        (player.position ? " · " + player.position : "") +
+                        (player.jersey_number != null
+                            ? " · #" + player.jersey_number
+                            : ""),
+                    url: "player-profile.html?id=" +
+                        encodeURIComponent(player.id)
+                });
+
+            });
+
+        });
+
+        if (!matches.length) {
+            message.textContent = "No matching teams or players found.";
+            return;
+        }
+
+        const limitedMatches = matches.slice(0, 15);
+
+        message.textContent =
+            matches.length + " matching result(s) found.";
+
+        results.innerHTML = limitedMatches.map(function (item) {
+
+            return `
+                <a
+                    class="directory-search-result"
+                    href="${item.url}"
+                >
+                    <span>
+                        <strong>${escapeSearchHtml(item.name)}</strong>
+                        <small>${escapeSearchHtml(item.details)}</small>
+                    </span>
+
+                    <span class="directory-search-type">
+                        ${item.type}
+                    </span>
+                </a>
+            `;
+
+        }).join("");
+
+    }
+
+    function openSearch() {
+
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        input.value = "";
+        results.innerHTML = "";
+        message.textContent = "Type at least 2 characters to search.";
+
+        input.focus();
+
+        loadSearchData();
+
+    }
+
+    function closeSearch() {
+
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+
+        document.body.style.overflow = "";
+
+        openButton.focus();
+
+    }
+
+    openButton.addEventListener("click", openSearch);
+
+    closeButton.addEventListener("click", closeSearch);
+
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+            closeSearch();
+        }
+    });
+
+    input.addEventListener("input", searchDirectory);
+
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            overlay.classList.contains("open")
+        ) {
+            closeSearch();
+        }
+
+    });
+
+});
+</script>
 
 </body>
 
