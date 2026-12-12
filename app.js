@@ -7764,59 +7764,113 @@ if (
 if (error) {
     throw error;
 }
-// SAVE TEAM LOGO
+
+// ========================================
+// FIND NEWLY REGISTERED TEAM
+// ========================================
+
+let newTeam = null;
+
+if (
+    rpcData &&
+    typeof rpcData === "number"
+) {
+    const { data } = await supabaseClient
+        .from("teams")
+        .select(`
+            id,
+            name,
+            registration_status
+        `)
+        .eq("id", rpcData)
+        .maybeSingle();
+
+    newTeam = data;
+}
+
+if (
+    !newTeam &&
+    rpcData &&
+    typeof rpcData === "object"
+) {
+    const possibleId =
+        rpcData.id ||
+        rpcData.team_id ||
+        rpcData.teamId;
+
+    if (possibleId) {
+        const { data } = await supabaseClient
+            .from("teams")
+            .select(`
+                id,
+                name,
+                registration_status
+            `)
+            .eq("id", possibleId)
+            .maybeSingle();
+
+        newTeam = data;
+    }
+}
+
+// ========================================
+// FALLBACK: FIND TEAM BY NAME
+// ========================================
+
+if (!newTeam) {
+    const {
+        data,
+        error: findTeamError
+    } = await supabaseClient
+        .from("teams")
+        .select(`
+            id,
+            name,
+            registration_status,
+            created_at
+        `)
+        .eq("name", teamName)
+        .eq("registration_status", "Pending")
+        .order("created_at", {
+            ascending: false
+        })
+        .limit(1)
+        .maybeSingle();
+
+    if (findTeamError) {
+        throw findTeamError;
+    }
+
+    newTeam = data;
+}
+
+if (!newTeam) {
+    throw new Error(
+        "Team was registered, but its ID could not be identified for image uploads."
+    );
+}
+
+// ========================================
+// UPLOAD TEAM LOGO
+// ========================================
+
 if (
     logoFile &&
     logoFile instanceof File &&
-    logoFile.size > 0 &&
-    rpcData
+    logoFile.size > 0
 ) {
-    let teamId = null;
-
-    if (typeof rpcData === "number") {
-        teamId = rpcData;
-    } else if (
-        typeof rpcData === "object"
-    ) {
-        teamId =
-            rpcData.id ||
-            rpcData.team_id ||
-            rpcData.teamId;
-    }
-
-    if (!teamId) {
-        throw new Error(
-            "Team was registered, but the team ID could not be identified for logo upload."
-        );
-    }
-
     if (messageEl) {
         messageEl.innerHTML = `
-            <div
-                style="
-                    padding:15px;
-                    border-radius:8px;
-                    background:#fff3cd;
-                    color:#856404;
-                    margin-top:15px;
-                "
-            >
-                <strong>
-                    Uploading team logo...
-                </strong>
-                <div style="margin-top:6px;">
-                    Please wait.
-                </div>
-            </div>
+            <strong>Uploading team logo...</strong>
+            <div>Please wait.</div>
         `;
     }
 
-    const logoUrl =
-        await uploadImage(
-            logoFile,
-            "team-logos",
-            `team-${teamId}`
-        );
+    const logoUrl = await uploadImage(
+        logoFile,
+        "team-logos",
+        `team-${newTeam.id}`
+    );
 
     const {
         error: logoUpdateError
@@ -7825,10 +7879,7 @@ if (
         .update({
             logo_url: logoUrl
         })
-        .eq(
-            "id",
-            teamId
-        );
+        .eq("id", newTeam.id);
 
     if (logoUpdateError) {
         throw new Error(
@@ -7837,6 +7888,93 @@ if (
         );
     }
 }
+
+// ========================================
+// UPLOAD PLAYER PHOTOS
+// ========================================
+
+if (
+    imageFiles.some(item => item.photo)
+) {
+    if (messageEl) {
+        messageEl.innerHTML = `
+            <strong>Uploading player photos...</strong>
+            <div>Please wait.</div>
+        `;
+    }
+
+    const {
+        data: registeredPlayers,
+        error: playersError
+    } = await supabaseClient
+        .from("players")
+        .select(`
+            id,
+            full_name,
+            jersey_number
+        `)
+        .eq("team_id", newTeam.id);
+
+    if (playersError) {
+        throw playersError;
+    }
+
+    for (const image of imageFiles) {
+        if (!image.photo) {
+            continue;
+        }
+
+        const matchingPlayer =
+            (registeredPlayers || []).find(
+                function (player) {
+                    return (
+                        Number(player.jersey_number) ===
+                        Number(image.jersey)
+
+                        &&
+
+                        String(player.full_name)
+                            .trim()
+                            .toLowerCase() ===
+
+                        String(image.name)
+                            .trim()
+                            .toLowerCase()
+                    );
+                }
+            );
+
+        if (!matchingPlayer) {
+            throw new Error(
+                "Could not find the registered player for photo: " +
+                image.name
+            );
+        }
+
+        const playerPhotoUrl = await uploadImage(
+            image.photo,
+            "player-photos",
+            `team-${newTeam.id}/player-${matchingPlayer.id}`
+        );
+
+        const {
+            error: playerUpdateError
+        } = await supabaseClient
+            .from("players")
+            .update({
+                photo_url: playerPhotoUrl
+            })
+            .eq("id", matchingPlayer.id);
+
+        if (playerUpdateError) {
+            throw new Error(
+                `Photo for ${image.name} uploaded, but could not be saved: ` +
+                playerUpdateError.message
+            );
+        }
+    }
+}
+
                     // ========================================
                     // SUCCESS
                     // ========================================
