@@ -7718,50 +7718,37 @@ if (
     );
 }
 
+           
                     // ========================================
                     // INSERT TEAM
                     // ========================================
 
-                       "submit_team_registration_with_ids",
-    {
-        p_name:
-            teamName,
+                    const {
+                        data: rpcData,
+                        error
+                    } = await supabaseClient.rpc(
+                        "submit_team_registration_with_ids",
+                        {
+                            p_name: teamName,
+                            p_short_name: shortName || teamName,
+                            p_location: teamLocation,
+                            p_coach_name: coachName,
+                            p_captain_name: captainName,
+                            p_vice_captain_name: viceCaptainName,
+                            p_discipline_master_name: disciplineMasterName,
+                            p_phone: teamPhone,
+                            p_email: teamEmail,
+                            p_players: playerData
+                        }
+                    );
 
-        p_short_name:
-            shortName ||
-            teamName,
+                    if (error) {
+                        throw error;
+                    }
 
-        p_location:
-            teamLocation,
+                    console.log("REGISTRATION RPC RESPONSE:", rpcData);
+                    console.log("REGISTRATION RPC RESPONSE TYPE:", typeof rpcData);
 
-        p_coach_name:
-            coachName,
-
-        p_captain_name:
-            captainName,
-
-        p_vice_captain_name:
-            viceCaptainName,
-
-        p_discipline_master_name:
-            disciplineMasterName,
-
-        p_phone:
-            teamPhone,
-
-        p_email:
-            teamEmail,
-
-        p_players:
-            playerData
-    }
-);
-
-if (error) {
-    throw error;
-}
-console.log("REGISTRATION RPC RESPONSE:", rpcData);
-console.log("REGISTRATION RPC RESPONSE TYPE:", typeof rpcData);
 
 
  // SAVE TEAM LOGO AND PLAYER PHOTOS
