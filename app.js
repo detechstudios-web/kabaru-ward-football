@@ -7764,7 +7764,8 @@ if (
 if (error) {
     throw error;
 }
-
+console.log("REGISTRATION RPC RESPONSE:", rpcData);
+console.log("REGISTRATION RPC RESPONSE TYPE:", typeof rpcData);
 
 // SAVE TEAM LOGO AND PLAYER PHOTOS
 
