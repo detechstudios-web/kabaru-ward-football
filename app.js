@@ -7767,7 +7767,8 @@ if (error) {
 console.log("REGISTRATION RPC RESPONSE:", rpcData);
 console.log("REGISTRATION RPC RESPONSE TYPE:", typeof rpcData);
 
-// SAVE TEAM LOGO AND PLAYER PHOTOS
+
+ // SAVE TEAM LOGO AND PLAYER PHOTOS
 
 const hasLogo =
     logoFile &&
@@ -7781,167 +7782,102 @@ const hasPlayerPhotos =
             item.photo.size > 0
     );
 
-if (hasLogo || hasPlayerPhotos) {
+// Get team and player IDs directly from registration RPC
+const teamId = Number(rpcData?.team_id);
 
-    // First try to obtain the ID returned by the RPC.
-    let teamId = null;
+const registeredPlayers = Array.isArray(rpcData?.players)
+    ? rpcData.players
+    : [];
 
-    if (
-        typeof rpcData === "number" ||
-        (typeof rpcData === "string" &&
-         /^\d+$/.test(rpcData))
-    ) {
-        teamId = Number(rpcData);
+if ((hasLogo || hasPlayerPhotos) && (!teamId || !Number.isFinite(teamId))) {
+    throw new Error(
+        "Team registered, but its ID could not be identified for image uploads."
+    );
+}
 
-    } else if (rpcData && typeof rpcData === "object") {
+// UPLOAD TEAM LOGO
+if (hasLogo) {
 
-        const returnedId =
-            rpcData.id ??
-            rpcData.team_id ??
-            rpcData.teamId;
-
-        if (returnedId) {
-            teamId = Number(returnedId);
-        }
+    if (messageEl) {
+        messageEl.textContent =
+            "Uploading team logo and player photos...";
     }
 
-    // If the RPC did not return the ID,
-    // find the team using its exact registration details.
-    if (!teamId || !Number.isFinite(teamId)) {
+    const logoUrl = await uploadImage(
+        logoFile,
+        "team-logos",
+        `team-${teamId}`
+    );
 
-        const {
-            data: registeredTeam,
-            error: teamLookupError
-        } = await supabaseClient
-            .from("teams")
-            .select("id")
-            .eq("name", teamName)
-            .eq("phone", teamPhone)
-            .eq("email", teamEmail)
-            .eq("registration_status", "Pending")
-            .order("created_at", {
-                ascending: false
-            })
-            .limit(1)
-            .maybeSingle();
+    const {
+        error: logoUpdateError
+    } = await supabaseClient
+        .from("teams")
+        .update({
+            logo_url: logoUrl
+        })
+        .eq("id", teamId);
 
-        if (teamLookupError) {
-            throw new Error(
-                "Team was registered, but its ID lookup failed: " +
-                teamLookupError.message
-            );
-        }
-
-        if (registeredTeam) {
-            teamId = registeredTeam.id;
-        }
-    }
-
-    if (!teamId) {
+    if (logoUpdateError) {
         throw new Error(
-            "Team was registered, but its ID could not be identified for image uploads."
+            "Team was registered, but its logo URL could not be saved: " +
+            logoUpdateError.message
         );
     }
+}
 
-    // UPLOAD TEAM LOGO
-    if (hasLogo) {
+// UPLOAD PLAYER PHOTOS
+if (hasPlayerPhotos) {
 
-        if (messageEl) {
-            messageEl.textContent =
-                "Uploading team logo and player photos...";
+    for (const item of imageFiles) {
+
+        if (
+            !(item.photo instanceof File) ||
+            item.photo.size === 0
+        ) {
+            continue;
         }
 
-        const logoUrl = await uploadImage(
-            logoFile,
-            "team-logos",
-            `team-${teamId}`
+        const matchingPlayer = registeredPlayers.find(player =>
+            String(player.full_name).trim().toLowerCase() ===
+                item.name.trim().toLowerCase() &&
+            Number(player.jersey_number) ===
+                Number(item.jersey)
         );
 
-        const {
-            error: logoUpdateError
-        } = await supabaseClient
-            .from("teams")
-            .update({
-                logo_url: logoUrl
-            })
-            .eq("id", teamId);
-
-        if (logoUpdateError) {
+        if (!matchingPlayer || !matchingPlayer.id) {
             throw new Error(
-                "Team was registered, but its logo URL could not be saved: " +
-                logoUpdateError.message
+                "Could not identify registered player: " +
+                item.name +
+                " (jersey " + item.jersey + ")."
             );
         }
-    }
 
-    // UPLOAD PLAYER PHOTOS
-    if (hasPlayerPhotos) {
+        const photoUrl = await uploadImage(
+            item.photo,
+            "player-photos",
+            `team-${teamId}/player-${matchingPlayer.id}`
+        );
 
         const {
-            data: registeredPlayers,
-            error: playersLookupError
+            error: photoUpdateError
         } = await supabaseClient
             .from("players")
-            .select("id, full_name, jersey_number")
-            .eq("team_id", teamId);
+            .update({
+                photo_url: photoUrl
+            })
+            .eq("id", matchingPlayer.id);
 
-        if (playersLookupError) {
+        if (photoUpdateError) {
             throw new Error(
-                "Team was registered, but its players could not be retrieved: " +
-                playersLookupError.message
+                "Player " + item.name +
+                " was registered, but the photo URL could not be saved: " +
+                photoUpdateError.message
             );
-        }
-
-        for (const item of imageFiles) {
-
-            if (
-                !(item.photo instanceof File) ||
-                item.photo.size === 0
-            ) {
-                continue;
-            }
-
-            const matchingPlayer =
-                registeredPlayers.find(player =>
-                    String(player.full_name).trim().toLowerCase() ===
-                        item.name.trim().toLowerCase() &&
-                    Number(player.jersey_number) ===
-                        Number(item.jersey)
-                );
-
-            if (!matchingPlayer) {
-                throw new Error(
-                    "Could not identify registered player: " +
-                    item.name +
-                    " (jersey " + item.jersey + ")."
-                );
-            }
-
-            const photoUrl = await uploadImage(
-                item.photo,
-                "player-photos",
-                `team-${teamId}/player-${matchingPlayer.id}`
-            );
-
-            const {
-                error: photoUpdateError
-            } = await supabaseClient
-                .from("players")
-                .update({
-                    photo_url: photoUrl
-                })
-                .eq("id", matchingPlayer.id);
-
-            if (photoUpdateError) {
-                throw new Error(
-                    "Player " + item.name +
-                    " was registered, but the photo URL could not be saved: " +
-                    photoUpdateError.message
-                );
-            }
         }
     }
 }
+
 
 
                     // ========================================
