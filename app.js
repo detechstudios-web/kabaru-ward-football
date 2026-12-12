@@ -7722,11 +7722,7 @@ if (
                     // INSERT TEAM
                     // ========================================
 
-                    const {
-    data: rpcData,
-    error
-} = await supabaseClient.rpc(
-    "submit_team_registration",
+                       "submit_team_registration_with_ids",
     {
         p_name:
             teamName,
