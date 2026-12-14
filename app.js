@@ -7809,7 +7809,7 @@ if ((hasLogo || hasPlayerPhotos || hasOfficialPhotos) && (!teamId || !Number.isF
 if (hasLogo || hasPlayerPhotos || hasOfficialPhotos) {
     if (messageEl) {
         messageEl.textContent =
-            "Uploading team logo and player photos...";
+    "Uploading team logo, official photos and player photos...";
     }
 
     // Store uploaded image URLs here
