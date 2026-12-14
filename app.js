@@ -7938,9 +7938,17 @@ updatePlayerCount();
                                 "
                             >
                                 <strong>
-                                    \u274C Registration failed
-                                </strong>
-
+    ${registrationSaved
+        ? "Registration received, but image processing was incomplete."
+        : "\u274C Registration failed"}
+</strong>
+${registrationSaved ? `
+    <div style="margin-top:8px;">
+        Your team registration has already been received.
+        Please do not submit the registration again.
+        Contact the administrator for assistance with the images.
+    </div>
+` : ""}
                                 <div
                                     style="
                                         margin-top:6px;
