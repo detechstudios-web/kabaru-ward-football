@@ -7801,14 +7801,12 @@ const registeredPlayers = Array.isArray(rpcData?.players)
     ? rpcData.players
     : [];
 
-if ((hasLogo || hasPlayerPhotos) && (!teamId || !Number.isFinite(teamId))) {
-    throw new Error(
+if ((hasLogo || hasPlayerPhotos || hasOfficialPhotos) && (!teamId || !Number.isFinite(teamId))) {    throw new Error(
         "Team registered, but its ID could not be identified for image uploads."
     );
 }
 
-if (hasLogo || hasPlayerPhotos) {
-
+if (hasLogo || hasPlayerPhotos || hasOfficialPhotos) {
     if (messageEl) {
         messageEl.textContent =
             "Uploading team logo and player photos...";
