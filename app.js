@@ -7667,6 +7667,29 @@ const disciplineMasterName =
             "disciplineMasterName"
         ) || ""
     ).trim();
+
+                    const coachPhotoFile = formData.get("coachPhoto");
+const captainPhotoFile = formData.get("captainPhoto");
+const viceCaptainPhotoFile = formData.get("viceCaptainPhoto");
+const disciplineMasterPhotoFile = formData.get("disciplineMasterPhoto");
+
+const officialPhotoFiles = [
+    coachPhotoFile,
+    captainPhotoFile,
+    viceCaptainPhotoFile,
+    disciplineMasterPhotoFile
+];
+
+for (const photo of officialPhotoFiles) {
+    if (
+        photo instanceof File &&
+        photo.size > 5 * 1024 * 1024
+    ) {
+        throw new Error(
+            "Official profile photos must be 5MB or smaller."
+        );
+    }
+}
                     if (!teamName) {
                         throw new Error(
                             "Please enter the team name."
