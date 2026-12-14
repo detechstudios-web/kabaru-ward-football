@@ -7475,13 +7475,7 @@ return "Unknown Player";
 
                 event.preventDefault();
 
-                if (submitButton) {
-                    submitButton.disabled =
-                        true;
-
-                    submitButton.textContent =
-                        "Submitting...";
-                }
+                
 
                 if (messageEl) {
                     messageEl.innerHTML =
@@ -7596,7 +7590,13 @@ return "Unknown Player";
                         return;
                     }
                 }
+                if (submitButton) {
+                    submitButton.disabled =
+                        true;
 
+                    submitButton.textContent =
+                        "Submitting...";
+                }
                 try {
 
                     const formData =
