@@ -9380,6 +9380,7 @@ if (playerCompetitionFilter) {
             "KABARU WARD FOOTBALL WEBSITE LOADED SUCCESSFULLY"
         );
 
+    
     } catch (error) {
 
         console.error(
@@ -9387,6 +9388,55 @@ if (playerCompetitionFilter) {
             error
         );
 
+        const errorNotice = document.createElement("div");
+
+        errorNotice.setAttribute("role", "alert");
+
+        errorNotice.style.cssText = `
+            position: relative;
+            z-index: 9999;
+            padding: 16px;
+            margin: 12px;
+            border: 1px solid #e5b8b8;
+            border-radius: 10px;
+            background: #fff3f3;
+            color: #721c24;
+            text-align: center;
+            font-size: 14px;
+        `;
+
+        errorNotice.innerHTML = `
+            <strong>Unable to load some website information.</strong>
+
+            <p style="margin:8px 0;">
+                Please check your internet connection and try again.
+            </p>
+
+            <button
+                type="button"
+                id="websiteRetryButton"
+                style="
+                    padding: 9px 18px;
+                    border: none;
+                    border-radius: 6px;
+                    background: #075b35;
+                    color: white;
+                    font-weight: bold;
+                    cursor: pointer;
+                "
+            >
+                Retry
+            </button>
+        `;
+
+        document.body.prepend(errorNotice);
+
+        document.getElementById("websiteRetryButton")
+            .addEventListener("click", function () {
+                window.location.reload();
+            });
+
     }
+
 
 });
