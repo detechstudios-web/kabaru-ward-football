@@ -7789,7 +7789,12 @@ const hasPlayerPhotos =
             item.photo instanceof File &&
             item.photo.size > 0
     );
-
+const hasOfficialPhotos = officialPhotoFiles.some(
+    photo =>
+        photo instanceof File &&
+        photo.size > 0
+);
+                    
 const teamId = Number(rpcData?.team_id);
 
 const registeredPlayers = Array.isArray(rpcData?.players)
