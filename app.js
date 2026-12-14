@@ -7911,11 +7911,12 @@ if (disciplineMasterPhotoFile instanceof File && disciplineMasterPhotoFile.size 
         error: imageSaveError
     } = await supabaseClient.rpc(
         "save_registration_image_urls",
-        {
-            p_team_id: teamId,
-            p_logo_url: logoUrl,
-            p_player_photos: playerPhotos
-        }
+       {
+    p_team_id: teamId,
+    p_logo_url: logoUrl,
+    p_player_photos: playerPhotos,
+    p_official_photos: officialPhotoUrls
+}
     );
 
     if (imageSaveError) {
