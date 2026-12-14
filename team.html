@@ -900,45 +900,40 @@ function renderOfficial(name, photoUrl) {
         teamInfo.innerHTML = `
 
             <div class="info-card">
-                <div class="info-icon">👔</div>
-                <span class="info-label">Coach</span>
-                <div class="info-value">
-                    ${escapeHtml(
-                        team.coach_name || "Not provided"
-                    )}
-                </div>
-            </div>
+    <div class="info-icon">👔</div>
+    <span class="info-label">Coach</span>
+    ${renderOfficial(
+        team.coach_name,
+        team.coach_photo_url
+    )}
+</div>
 
             <div class="info-card">
-                <div class="info-icon">🧑‍✈️</div>
-                <span class="info-label">Captain</span>
-                <div class="info-value">
-                    ${escapeHtml(
-                        team.captain_name || "Not provided"
-                    )}
-                </div>
-            </div>
+    <div class="info-icon">🧑‍✈️</div>
+    <span class="info-label">Captain</span>
+    ${renderOfficial(
+        team.captain_name,
+        team.captain_photo_url
+    )}
+</div>
 
-            <div class="info-card">
-                <div class="info-icon">🥈</div>
-                <span class="info-label">Vice Captain</span>
-                <div class="info-value">
-                    ${escapeHtml(
-                        team.vice_captain_name || "Not provided"
-                    )}
-                </div>
-            </div>
+           <div class="info-card">
+    <div class="info-icon">🥈</div>
+    <span class="info-label">Vice Captain</span>
+    ${renderOfficial(
+        team.vice_captain_name,
+        team.vice_captain_photo_url
+    )}
+</div>
 
-            <div class="info-card">
-                <div class="info-icon">📋</div>
-                <span class="info-label">Discipline Master</span>
-                <div class="info-value">
-                    ${escapeHtml(
-                        team.discipline_master_name ||
-                        "Not provided"
-                    )}
-                </div>
-            </div>
+           <div class="info-card">
+    <div class="info-icon">📋</div>
+    <span class="info-label">Discipline Master</span>
+    ${renderOfficial(
+        team.discipline_master_name,
+        team.discipline_master_photo_url
+    )}
+</div>
 
             <div class="info-card">
                 <div class="info-icon">📍</div>
