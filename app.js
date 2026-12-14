@@ -7597,6 +7597,7 @@ return "Unknown Player";
                     submitButton.textContent =
                         "Submitting...";
                 }
+                let registrationSaved = false;
                 try {
 
                     const formData =
