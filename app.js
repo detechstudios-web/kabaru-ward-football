@@ -7815,7 +7815,12 @@ if (hasLogo || hasPlayerPhotos || hasOfficialPhotos) {
     // Store uploaded image URLs here
     let logoUrl = null;
     const playerPhotos = [];
-
+const officialPhotoUrls = {
+    coach_photo_url: null,
+    captain_photo_url: null,
+    vice_captain_photo_url: null,
+    discipline_master_photo_url: null
+};
     // UPLOAD TEAM LOGO
     if (hasLogo) {
 
