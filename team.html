@@ -870,7 +870,33 @@ registration_status,
         /* ========================================
            TEAM INFORMATION
         ======================================== */
+function renderOfficial(name, photoUrl) {
 
+    const photoHtml = photoUrl
+        ? `
+            <img
+                src="${escapeHtml(photoUrl)}"
+                alt="${escapeHtml(name || "Team official")}"
+                class="official-photo"
+                loading="lazy"
+                onerror="this.outerHTML='<div class=&quot;official-photo-placeholder&quot;>👤</div>';"
+            >
+          `
+        : `
+            <div class="official-photo-placeholder">
+                👤
+            </div>
+          `;
+
+    return `
+        <div class="official-info">
+            ${photoHtml}
+            <div class="info-value">
+                ${escapeHtml(name || "Not provided")}
+            </div>
+        </div>
+    `;
+}
         teamInfo.innerHTML = `
 
             <div class="info-card">
