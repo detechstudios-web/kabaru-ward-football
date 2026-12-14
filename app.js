@@ -7746,7 +7746,7 @@ if (
                     if (error) {
                         throw error;
                     }
-
+registrationSaved = true;
                     console.log("REGISTRATION RPC RESPONSE:", rpcData);
                     console.log("REGISTRATION RPC RESPONSE TYPE:", typeof rpcData);
 
