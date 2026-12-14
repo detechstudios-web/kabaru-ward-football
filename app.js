@@ -7871,6 +7871,40 @@ const officialPhotoUrls = {
         }
     }
 
+// UPLOAD TEAM OFFICIAL PHOTOS
+
+if (coachPhotoFile instanceof File && coachPhotoFile.size > 0) {
+    officialPhotoUrls.coach_photo_url = await uploadImage(
+        coachPhotoFile,
+        "player-photos",
+        `team-${teamId}/officials/coach`
+    );
+}
+
+if (captainPhotoFile instanceof File && captainPhotoFile.size > 0) {
+    officialPhotoUrls.captain_photo_url = await uploadImage(
+        captainPhotoFile,
+        "player-photos",
+        `team-${teamId}/officials/captain`
+    );
+}
+
+if (viceCaptainPhotoFile instanceof File && viceCaptainPhotoFile.size > 0) {
+    officialPhotoUrls.vice_captain_photo_url = await uploadImage(
+        viceCaptainPhotoFile,
+        "player-photos",
+        `team-${teamId}/officials/vice-captain`
+    );
+}
+
+if (disciplineMasterPhotoFile instanceof File && disciplineMasterPhotoFile.size > 0) {
+    officialPhotoUrls.discipline_master_photo_url = await uploadImage(
+        disciplineMasterPhotoFile,
+        "player-photos",
+        `team-${teamId}/officials/discipline-master`
+    );
+}
+    
     // SAVE ALL IMAGE URLS THROUGH THE SECURE SUPABASE FUNCTION
     const {
         data: imageSaveData,
