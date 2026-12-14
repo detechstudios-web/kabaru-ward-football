@@ -956,100 +956,177 @@ function renderOfficial(name, photoUrl) {
             </div>
         `;
 
-        /* ========================================
-           LOAD PLAYER MATCH STATS
-        ======================================== */
+      
+/* ========================================
+   LOAD TEAM MATCH RECORD
+   ALL SEASONS + ALL COMPETITIONS
+======================================== */
 
-        const playerIds =
-            players.map(player => player.id);
+let matchesPlayed = 0;
+let wins = 0;
+let draws = 0;
+let losses = 0;
 
-        let playerStats = [];
+try {
 
-        if (playerIds.length > 0) {
+    // LOAD ALL COMPLETED FIXTURES
+    // INVOLVING THIS TEAM
 
-            const {
-                data: statsData,
-                error: statsError
-            } = await supabaseClient
-                .from("player_match_stats")
-                .select(`
-                    player_id,
-                    appearances,
-                    goals,
-                    assists,
-                    yellow_cards,
-                    red_cards
-                `)
-                .in("player_id", playerIds);
+    const {
+        data: fixtures,
+        error: fixturesError
+    } = await supabaseClient
+        .from("fixtures")
+        .select(`
+            id,
+            home_team_id,
+            away_team_id,
+            status
+        `)
+        .or(
+            `home_team_id.eq.${team.id},away_team_id.eq.${team.id}`
+        )
+        .eq("status", "Completed");
 
-            if (statsError) {
-                console.warn(
-                    "PLAYER STATS ERROR:",
-                    statsError
-                );
-            } else {
-                playerStats = statsData || [];
-            }
+    if (fixturesError) {
+        throw fixturesError;
+    }
+
+    const completedFixtures = fixtures || [];
+
+    const fixtureIds = completedFixtures
+        .map(fixture => fixture.id);
+
+    // LOAD MATCH RESULTS
+
+    if (fixtureIds.length > 0) {
+
+        const {
+            data: results,
+            error: resultsError
+        } = await supabaseClient
+            .from("results")
+            .select(`
+                fixture_id,
+                home_score,
+                away_score
+            `)
+            .in("fixture_id", fixtureIds);
+
+        if (resultsError) {
+            throw resultsError;
         }
 
-        /* ========================================
-           CALCULATE TEAM TOTALS
-        ======================================== */
+        const resultMap = new Map();
 
-        let totalAppearances = 0;
-        let totalGoals = 0;
-        let totalAssists = 0;
-
-        playerStats.forEach(stat => {
-
-            totalAppearances +=
-                Number(stat.appearances || 0);
-
-            totalGoals +=
-                Number(stat.goals || 0);
-
-            totalAssists +=
-                Number(stat.assists || 0);
+        (results || []).forEach(result => {
+            resultMap.set(
+                String(result.fixture_id),
+                result
+            );
         });
 
-        stats.innerHTML = `
+        // CALCULATE THIS TEAM'S RECORD
 
-            <div class="stat-card">
-                <span class="stat-number">
-                    ${players.length}
-                </span>
-                <span class="stat-label">
-                    Players
-                </span>
-            </div>
+        completedFixtures.forEach(fixture => {
 
-            <div class="stat-card">
-                <span class="stat-number">
-                    ${totalAppearances}
-                </span>
-                <span class="stat-label">
-                    Appearances
-                </span>
-            </div>
+            const result = resultMap.get(
+                String(fixture.id)
+            );
 
-            <div class="stat-card">
-                <span class="stat-number">
-                    ${totalGoals}
-                </span>
-                <span class="stat-label">
-                    Goals
-                </span>
-            </div>
+            if (
+                !result ||
+                result.home_score === null ||
+                result.home_score === undefined ||
+                result.away_score === null ||
+                result.away_score === undefined
+            ) {
+                return;
+            }
 
-            <div class="stat-card">
-                <span class="stat-number">
-                    ${totalAssists}
-                </span>
-                <span class="stat-label">
-                    Assists
-                </span>
-            </div>
-        `;
+            const homeScore = Number(result.home_score);
+            const awayScore = Number(result.away_score);
+
+            if (
+                !Number.isFinite(homeScore) ||
+                !Number.isFinite(awayScore)
+            ) {
+                return;
+            }
+
+            matchesPlayed++;
+
+            const isHomeTeam =
+                String(fixture.home_team_id) ===
+                String(team.id);
+
+            const teamScore = isHomeTeam
+                ? homeScore
+                : awayScore;
+
+            const opponentScore = isHomeTeam
+                ? awayScore
+                : homeScore;
+
+            if (teamScore > opponentScore) {
+                wins++;
+            } else if (teamScore === opponentScore) {
+                draws++;
+            } else {
+                losses++;
+            }
+        });
+    }
+
+} catch (statsError) {
+
+    console.warn(
+        "TEAM MATCH RECORD ERROR:",
+        statsError
+    );
+}
+
+// DISPLAY TEAM MATCH RECORD
+
+stats.innerHTML = `
+
+    <div class="stat-card">
+        <span class="stat-number">
+            ${matchesPlayed}
+        </span>
+        <span class="stat-label">
+            Matches Played
+        </span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-number">
+            ${wins}
+        </span>
+        <span class="stat-label">
+            Wins
+        </span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-number">
+            ${draws}
+        </span>
+        <span class="stat-label">
+            Draws
+        </span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-number">
+            ${losses}
+        </span>
+        <span class="stat-label">
+            Losses
+        </span>
+    </div>
+`;
+
 
         /* ========================================
            RENDER SQUAD
