@@ -5262,7 +5262,27 @@ const assignedPlayers = Object.keys(lineupAssignments)
         `;
 
     }).join("");
+// REASSIGN PLAYERS TO THE NEW FORMATION
 
+Object.keys(lineupAssignments).forEach(function (key) {
+    delete lineupAssignments[key];
+});
+
+const newPositionSlots = Array.from(
+    pitch.querySelectorAll("[data-position-slot]")
+);
+
+assignedPlayers.forEach(function (player, index) {
+
+    if (newPositionSlots[index]) {
+
+        lineupAssignments[
+            newPositionSlots[index].dataset.positionSlot
+        ] = player;
+
+    }
+
+});
             
 // ADD FOOTBALL PITCH MARKINGS
 
