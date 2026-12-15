@@ -5237,7 +5237,26 @@ pitch.insertAdjacentHTML("beforeend", `
         </g>
     </svg>
 `);
+// CONNECT POSITION SLOTS TO PLAYER ASSIGNMENT
 
+pitch.querySelectorAll(
+    "[data-position-slot]"
+).forEach(function (slot) {
+
+    slot.addEventListener("click", function () {
+        assignPlayerToPosition(this);
+    });
+
+    slot.addEventListener("dragover", function (event) {
+        event.preventDefault();
+    });
+
+    slot.addEventListener("drop", function (event) {
+        event.preventDefault();
+        assignPlayerToPosition(this);
+    });
+
+});
 
 Array.from(pitch.children).forEach(function (element) {
     if (element.tagName.toLowerCase() !== "svg") {
