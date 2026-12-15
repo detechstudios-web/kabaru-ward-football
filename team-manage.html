@@ -4891,6 +4891,36 @@ function selectLineupPlayer(playerId) {
         selectedCard.style.background = "#eaf5ed";
     }
 }
+        // SELECT A PLAYER DIRECTLY FROM THE PITCH
+function selectLineupPlayerOnPitch(slot) {
+
+    const player = lineupAssignments[
+        slot.dataset.positionSlot
+    ];
+
+    if (!player) return;
+
+    selectedLineupPlayer = player;
+
+    // Clear squad-card highlights
+    content.querySelectorAll(
+        ".match-lineup-player-card"
+    ).forEach(function (card) {
+        card.style.outline = "none";
+        card.style.background = "";
+    });
+
+    // Clear previous pitch selection
+    pitch.querySelectorAll(
+        "[data-position-slot]"
+    ).forEach(function (positionSlot) {
+        positionSlot.style.outline = "none";
+    });
+
+    // Highlight the selected pitch position
+    slot.style.outline = "3px solid #f5c542";
+    slot.style.outlineOffset = "2px";
+}
 
 content.querySelectorAll(
     ".match-lineup-player-card"
