@@ -5202,11 +5202,18 @@ function assignPlayerToPosition(slot) {
     // COMPLETE THIS SELECTION AND CLEAR IT
     selectedLineupPlayer = null;
 
-    content.querySelectorAll(
+        content.querySelectorAll(
         ".match-lineup-player-card"
     ).forEach(function (card) {
         card.style.outline = "none";
         card.style.background = "";
+    });
+
+    pitch.querySelectorAll(
+        "[data-position-slot]"
+    ).forEach(function (slot) {
+        slot.style.outline = "none";
+        slot.style.outlineOffset = "";
     });
 }
 
