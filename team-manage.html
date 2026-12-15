@@ -9847,15 +9847,10 @@ releaseForm.addEventListener(
             "change",
             async function () {
 
-                await loadCompetitionSettings(
-                    this.value
-                );
-
-                await loadMovementSettings(
-                    this.value
-                );
-
-                await loadCompetitionSquad();
+               await loadCompetitionSettings(this.value);
+await loadMovementSettings(this.value);
+await loadCompetitionSquad();
+await loadTeamMatchFixtures();
 
             }
         );
