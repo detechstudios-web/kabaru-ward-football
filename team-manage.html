@@ -4738,6 +4738,138 @@ function showReleaseFormMessage(message, type) {
             }
         }
 
+    async function loadMatchLineupPlayers(fixture) {
+
+    const content = document.getElementById(
+        "matchLineupEditorContent"
+    );
+
+    content.innerHTML = `
+        <p>Loading eligible players...</p>
+    `;
+
+    try {
+
+        const { data: players, error } =
+            await supabaseClient
+                .from("players")
+                .select(`
+                    id,
+                    full_name,
+                    jersey_number,
+                    position,
+                    photo_url
+                `)
+                .eq("team_id", teamId)
+                .eq("registration_status", "Approved")
+                .order("jersey_number", {
+                    ascending: true,
+                    nullsFirst: false
+                });
+
+        if (error) throw error;
+
+        let eligiblePlayers = players || [];
+
+        if (
+            currentCompetition.competition_type !== "Friendly"
+        ) {
+
+            const { data: registrations, error: squadError } =
+                await supabaseClient
+                    .from("competition_squads")
+                    .select("player_id")
+                    .eq("competition_id", fixture.competition_id)
+                    .eq("team_id", teamId)
+                    .eq("status", "Active");
+
+            if (squadError) throw squadError;
+
+            const activePlayerIds = new Set(
+                (registrations || []).map(function (row) {
+                    return Number(row.player_id);
+                })
+            );
+
+            eligiblePlayers = eligiblePlayers.filter(
+                function (player) {
+                    return activePlayerIds.has(Number(player.id));
+                }
+            );
+        }
+
+        let playersHtml = `
+            <h3 style="margin-top:20px;">
+                Eligible Players (${eligiblePlayers.length})
+            </h3>
+        `;
+
+        if (eligiblePlayers.length === 0) {
+
+            playersHtml += `
+                <div class="empty">
+                    No eligible players are currently available.
+                </div>
+            `;
+
+        } else {
+
+            eligiblePlayers.forEach(function (player) {
+
+                const photo = player.photo_url
+                    ? `<img
+                        src="${escapeHtml(player.photo_url)}"
+                        class="player-photo"
+                        alt=""
+                    >`
+                    : `<div class="jersey">⚽</div>`;
+
+                playersHtml += `
+                    <div class="competition-squad-card">
+                        <div class="competition-squad-player">
+                            ${photo}
+
+                            <div class="competition-squad-player-info">
+                                <div class="competition-squad-player-name">
+                                    ${escapeHtml(player.full_name)}
+                                </div>
+
+                                <div class="competition-squad-meta">
+                                    Jersey ${escapeHtml(
+                                        player.jersey_number ?? "—"
+                                    )}
+                                    · ${escapeHtml(
+                                        player.position || "Player"
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        content.insertAdjacentHTML(
+            "beforeend",
+            playersHtml
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Match line-up players error:",
+            error
+        );
+
+        content.insertAdjacentHTML(
+            "beforeend",
+            `<div class="empty">
+                Unable to load eligible players:
+                ${escapeHtml(error.message)}
+            </div>`
+        );
+    }
+}    
         /*
         ========================================
         LOAD TEAM MATCH FIXTURES
