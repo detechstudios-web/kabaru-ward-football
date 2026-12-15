@@ -5018,6 +5018,62 @@ function showReleaseFormMessage(message, type) {
                     `;
 
                 }).join("");
+
+            
+// ADD FOOTBALL PITCH MARKINGS
+
+pitch.style.position = "relative";
+
+pitch.insertAdjacentHTML("beforeend", `
+    <svg
+        viewBox="0 0 480 560"
+        preserveAspectRatio="none"
+        style="
+            position:absolute;
+            inset:0;
+            width:100%;
+            height:100%;
+            pointer-events:none;
+            z-index:0;
+        "
+    >
+        <g
+            fill="none"
+            stroke="rgba(220,255,225,0.65)"
+            stroke-width="2.5"
+        >
+            <!-- Outer boundary -->
+            <rect x="10" y="10" width="460" height="540"/>
+
+            <!-- Halfway line -->
+            <line x1="10" y1="280" x2="470" y2="280"/>
+
+            <!-- Centre circle and spot -->
+            <circle cx="240" cy="280" r="55"/>
+            <circle cx="240" cy="280" r="3" fill="rgba(220,255,225,0.8)"/>
+
+            <!-- Top penalty area -->
+            <rect x="150" y="10" width="180" height="75"/>
+            <rect x="200" y="10" width="80" height="30"/>
+            <circle cx="240" cy="65" r="3" fill="rgba(220,255,225,0.8)"/>
+            <path d="M 195 85 A 45 45 0 0 0 285 85"/>
+
+            <!-- Bottom penalty area -->
+            <rect x="150" y="475" width="180" height="75"/>
+            <rect x="200" y="520" width="80" height="30"/>
+            <circle cx="240" cy="495" r="3" fill="rgba(220,255,225,0.8)"/>
+            <path d="M 195 475 A 45 45 0 0 1 285 475"/>
+        </g>
+    </svg>
+`);
+
+Array.from(pitch.children).forEach(function (element) {
+    if (element.tagName.toLowerCase() !== "svg") {
+        element.style.position = "relative";
+        element.style.zIndex = "1";
+    }
+});
+
         }
 
         renderFormationPitch(formationSelect.value);
