@@ -4825,8 +4825,14 @@ function showReleaseFormMessage(message, type) {
                     : `<div class="jersey">⚽</div>`;
 
                 playersHtml += `
-                    <div class="competition-squad-card">
-                        <div class="competition-squad-player">
+<div
+    class="competition-squad-card match-lineup-player-card"
+    data-player-id="${player.id}"
+    role="button"
+    tabindex="0"
+    draggable="true"
+    style="cursor:grab;"
+>                        <div class="competition-squad-player">
                             ${photo}
 
                             <div class="competition-squad-player-info">
@@ -4853,7 +4859,53 @@ function showReleaseFormMessage(message, type) {
             "beforeend",
             playersHtml
         );
-    
+// SELECT PLAYER FOR LINE-UP
+
+let selectedLineupPlayer = null;
+
+function selectLineupPlayer(playerId) {
+
+    const player = eligiblePlayers.find(function (item) {
+        return String(item.id) === String(playerId);
+    });
+
+    if (!player) return;
+
+    selectedLineupPlayer = player;
+
+    content.querySelectorAll(
+        ".match-lineup-player-card"
+    ).forEach(function (card) {
+
+        card.style.outline = "none";
+        card.style.background = "";
+
+    });
+
+    const selectedCard = content.querySelector(
+        `.match-lineup-player-card[data-player-id="${playerId}"]`
+    );
+
+    if (selectedCard) {
+        selectedCard.style.outline = "3px solid #f5c542";
+        selectedCard.style.background = "#eaf5ed";
+    }
+}
+
+content.querySelectorAll(
+    ".match-lineup-player-card"
+).forEach(function (card) {
+
+    card.addEventListener("click", function () {
+        selectLineupPlayer(this.dataset.playerId);
+    });
+
+    card.addEventListener("dragstart", function () {
+        selectLineupPlayer(this.dataset.playerId);
+    });
+
+});
+        
         // FORMATION SELECTOR AND PITCH
 
         const formationRows = {
