@@ -5382,7 +5382,23 @@ pitch.querySelectorAll(
     "[data-position-slot]"
 ).forEach(function (slot) {
 
-    slot.addEventListener("click", function () {
+        slot.addEventListener("click", function () {
+
+        const playerAtPosition = lineupAssignments[
+            this.dataset.positionSlot
+        ];
+
+        // First click: select the player already on the pitch
+        if (!selectedLineupPlayer) {
+
+            if (playerAtPosition) {
+                selectLineupPlayerOnPitch(this);
+            }
+
+            return;
+        }
+
+        // Second click: complete the move or swap
         assignPlayerToPosition(this);
     });
 
