@@ -5164,7 +5164,22 @@ function assignPlayerToPosition(slot) {
 }
 
         function renderFormationPitch(formation) {
+            
+// PRESERVE ASSIGNED PLAYERS IN THEIR CURRENT ORDER
 
+const assignedPlayers = Object.keys(lineupAssignments)
+    .sort(function (a, b) {
+
+        const positionA = a.split("-").map(Number);
+        const positionB = b.split("-").map(Number);
+
+        return positionA[0] - positionB[0] ||
+               positionA[1] - positionB[1];
+
+    })
+    .map(function (key) {
+        return lineupAssignments[key];
+    });
             pitch.innerHTML = formationRows[formation]
     .map(function (row, rowIndex) {
 
