@@ -5193,11 +5193,26 @@ function assignPlayerToPosition(slot) {
                                 cursor:pointer;
                             "
                         >
-                            <div style="
-                                width:44px;
-                                height:44px;
-                                flex-shrink:0;
-                                border-radius:50%;
+                            <div
+    class="lineup-position-marker"
+    style="
+        position:relative;
+        width:50px;
+        height:50px;
+        flex-shrink:0;
+        border-radius:50%;
+        background:#f5c542;
+        color:#04351f;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:800;
+        font-size:11px;
+        box-shadow:0 2px 5px #0005;
+    "
+>
+    ${position}
+</div>
                                 background:#f5c542;
                                 color:#04351f;
                                 display:flex;
