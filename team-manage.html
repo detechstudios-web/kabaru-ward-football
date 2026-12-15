@@ -5030,6 +5030,88 @@ content.querySelectorAll(
         const pitch = document.getElementById(
             "matchLineupPitch"
         );
+        // TEMPORARY PLAYER POSITION ASSIGNMENTS
+
+const lineupAssignments = {};
+
+function updateLineupPositionSlots() {
+
+    pitch.querySelectorAll(
+        "[data-position-slot]"
+    ).forEach(function (slot) {
+
+        const player = lineupAssignments[
+            slot.dataset.positionSlot
+        ];
+
+        const assignedArea = slot.querySelector(
+            ".lineup-assigned-player"
+        );
+
+        if (!player) {
+            assignedArea.innerHTML = "";
+            return;
+        }
+
+        const photo = player.photo_url
+            ? `<img
+                src="${escapeHtml(player.photo_url)}"
+                alt=""
+                style="width:30px;height:30px;border-radius:50%;object-fit:cover;"
+            >`
+            : `<div style="font-size:18px;">⚽</div>`;
+
+        assignedArea.innerHTML = `
+            ${photo}
+            <div style="
+                font-size:10px;
+                font-weight:700;
+                line-height:1.2;
+                text-align:center;
+                overflow-wrap:anywhere;
+            ">
+                ${escapeHtml(player.jersey_number ?? "—")}
+                · ${escapeHtml(player.full_name)}
+            </div>
+        `;
+    });
+}
+
+function assignPlayerToPosition(slot) {
+
+    if (!selectedLineupPlayer) {
+        return;
+    }
+
+    const selectedId = String(
+        selectedLineupPlayer.id
+    );
+
+    const targetKey = slot.dataset.positionSlot;
+
+    const previousKey = Object.keys(
+        lineupAssignments
+    ).find(function (key) {
+        return String(lineupAssignments[key].id) === selectedId;
+    });
+
+    const playerAlreadyAtTarget =
+        lineupAssignments[targetKey];
+
+    if (previousKey) {
+        delete lineupAssignments[previousKey];
+    }
+
+    if (playerAlreadyAtTarget && previousKey) {
+        lineupAssignments[previousKey] =
+            playerAlreadyAtTarget;
+    }
+
+    lineupAssignments[targetKey] =
+        selectedLineupPlayer;
+
+    updateLineupPositionSlots();
+}
 
         function renderFormationPitch(formation) {
 
