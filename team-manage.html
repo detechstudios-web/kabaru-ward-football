@@ -5127,6 +5127,7 @@ function updateLineupPositionSlots() {
 }
 
 
+
 function assignPlayerToPosition(slot) {
 
     if (!selectedLineupPlayer) {
@@ -5161,7 +5162,18 @@ function assignPlayerToPosition(slot) {
         selectedLineupPlayer;
 
     updateLineupPositionSlots();
+
+    // COMPLETE THIS SELECTION AND CLEAR IT
+    selectedLineupPlayer = null;
+
+    content.querySelectorAll(
+        ".match-lineup-player-card"
+    ).forEach(function (card) {
+        card.style.outline = "none";
+        card.style.background = "";
+    });
 }
+
 
         function renderFormationPitch(formation) {
             
