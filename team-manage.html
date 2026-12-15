@@ -4872,6 +4872,11 @@ function selectLineupPlayer(playerId) {
     if (!player) return;
 
     selectedLineupPlayer = player;
+    pitch.querySelectorAll(
+        "[data-position-slot]"
+    ).forEach(function (slot) {
+        slot.style.outline = "none";
+    });
 
     content.querySelectorAll(
         ".match-lineup-player-card"
@@ -4901,11 +4906,7 @@ function selectLineupPlayerOnPitch(slot) {
     if (!player) return;
 
     selectedLineupPlayer = player;
-        pitch.querySelectorAll(
-        "[data-position-slot]"
-    ).forEach(function (slot) {
-        slot.style.outline = "none";
-    });
+        
 
     // Clear squad-card highlights
     content.querySelectorAll(
