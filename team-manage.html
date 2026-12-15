@@ -4724,6 +4724,220 @@ function showReleaseFormMessage(message, type) {
             }
         }
 
+        /*
+        ========================================
+        LOAD TEAM MATCH FIXTURES
+        ========================================
+        */
+
+        async function loadTeamMatchFixtures() {
+
+            const loading = document.getElementById(
+                "matchLineupLoading"
+            );
+
+            const note = document.getElementById(
+                "matchLineupNote"
+            );
+
+            const container = document.getElementById(
+                "matchLineupFixtures"
+            );
+
+            loading.style.display = "none";
+            container.style.display = "none";
+            container.innerHTML = "";
+
+            if (!teamId || !competitionSelect.value) {
+                note.textContent =
+                    "Select a competition above to view your upcoming fixtures.";
+                return;
+            }
+
+            loading.style.display = "block";
+
+            note.textContent =
+                "Loading your team's upcoming fixtures...";
+
+            try {
+
+                const { data: fixtures, error } =
+                    await supabaseClient
+                        .from("fixtures")
+                        .select(`
+                            id,
+                            competition_id,
+                            home_team_id,
+                            away_team_id,
+                            match_date,
+                            kick_off,
+                            venue,
+                            status
+                        `)
+                        .eq(
+                            "competition_id",
+                            Number(competitionSelect.value)
+                        )
+                        .or(
+                            `home_team_id.eq.${teamId},away_team_id.eq.${teamId}`
+                        )
+                        .in(
+                            "status",
+                            ["Scheduled", "Published"]
+                        )
+                        .order(
+                            "match_date",
+                            { ascending: true }
+                        );
+
+                if (error) {
+                    throw error;
+                }
+
+                loading.style.display = "none";
+                container.style.display = "block";
+
+                if (!fixtures || fixtures.length === 0) {
+
+                    note.textContent =
+                        "No upcoming fixtures found for this team in the selected competition.";
+
+                    container.innerHTML =
+                        `<div class="empty">
+                            No upcoming fixtures available.
+                        </div>`;
+
+                    return;
+                }
+
+                const teamIds = [
+                    ...new Set(
+                        fixtures.flatMap(function (fixture) {
+                            return [
+                                fixture.home_team_id,
+                                fixture.away_team_id
+                            ];
+                        })
+                    )
+                ];
+
+                const { data: teams, error: teamsError } =
+                    await supabaseClient
+                        .from("teams")
+                        .select("id, name, short_name")
+                        .in("id", teamIds);
+
+                if (teamsError) {
+                    throw teamsError;
+                }
+
+                const teamMap = new Map();
+
+                (teams || []).forEach(function (team) {
+                    teamMap.set(
+                        Number(team.id),
+                        team.short_name || team.name
+                    );
+                });
+
+                container.innerHTML = "";
+
+                fixtures.forEach(function (fixture) {
+
+                    const homeName =
+                        teamMap.get(Number(fixture.home_team_id))
+                        || "Home Team";
+
+                    const awayName =
+                        teamMap.get(Number(fixture.away_team_id))
+                        || "Away Team";
+
+                    const isHome =
+                        Number(fixture.home_team_id) === Number(teamId);
+
+                    const opponent =
+                        isHome ? awayName : homeName;
+
+                    const matchDate = fixture.match_date
+                        ? new Date(
+                            fixture.match_date + "T00:00:00"
+                        ).toLocaleDateString()
+                        : "Date not set";
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className =
+                        "competition-squad-card";
+
+                    card.innerHTML = `
+                        <div class="competition-squad-player-info">
+
+                            <div class="competition-squad-player-name">
+                                ${escapeHtml(homeName)}
+                                vs
+                                ${escapeHtml(awayName)}
+                            </div>
+
+                            <div class="competition-squad-meta">
+                                ${escapeHtml(matchDate)}
+                                ${fixture.kick_off
+                                    ? " · " + escapeHtml(
+                                        String(fixture.kick_off).slice(0, 5)
+                                    )
+                                    : ""}
+                            </div>
+
+                            <div class="competition-squad-meta">
+                                Venue: ${escapeHtml(
+                                    fixture.venue || "Not specified"
+                                )}
+                            </div>
+
+                            <div class="competition-squad-meta">
+                                Your team: ${isHome ? "Home" : "Away"}
+                                · Opponent: ${escapeHtml(opponent)}
+                            </div>
+
+                            <div class="competition-squad-meta">
+                                Status: ${escapeHtml(fixture.status)}
+                            </div>
+
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+
+                });
+
+                note.textContent =
+                    "Select a fixture to prepare your match line-up. " +
+                    "Your team can only manage its own line-up.";
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Team match fixtures loading error:",
+                    error
+                );
+
+                loading.style.display = "none";
+                container.style.display = "block";
+
+                note.textContent =
+                    "Unable to load your team's fixtures.";
+
+                container.innerHTML =
+                    `<div class="empty">
+                        ${escapeHtml(
+                            error.message ||
+                            "An error occurred while loading fixtures."
+                        )}
+                    </div>`;
+            }
+        }
+
 
         /*
         ========================================
