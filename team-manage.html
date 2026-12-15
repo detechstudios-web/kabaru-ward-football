@@ -4919,7 +4919,53 @@ function showReleaseFormMessage(message, type) {
 
                         </div>
                     `;
+card.style.cursor = "pointer";
 
+card.addEventListener("click", function () {
+
+    window.selectedMatchLineupFixture = fixture;
+
+    const editor = document.getElementById(
+        "matchLineupEditor"
+    );
+
+    const editorContent = document.getElementById(
+        "matchLineupEditorContent"
+    );
+
+    editor.style.display = "block";
+
+    editorContent.innerHTML = `
+        <div class="competition-squad-player-name">
+            ${escapeHtml(homeName)} vs ${escapeHtml(awayName)}
+        </div>
+
+        <div class="competition-squad-meta">
+            ${escapeHtml(matchDate)}
+            ${fixture.kick_off
+                ? " · " + escapeHtml(
+                    String(fixture.kick_off).slice(0, 5)
+                )
+                : ""}
+        </div>
+
+        <div class="competition-squad-meta">
+            Venue: ${escapeHtml(
+                fixture.venue || "Not specified"
+            )}
+        </div>
+
+        <p style="margin-top:12px;">
+            Loading line-up editor will be added in the next step.
+        </p>
+    `;
+
+    editor.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});
                     container.appendChild(card);
 
                 });
