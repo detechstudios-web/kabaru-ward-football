@@ -5713,6 +5713,117 @@ Array.from(pitch.children).forEach(function (element) {
         }
 
         renderFormationPitch(formationSelect.value);
+                // RESTORE THIS TEAM'S PREVIOUSLY SAVED LINE-UP
+
+        const { data: savedLineup, error: savedLineupError } =
+            await supabaseClient
+                .from("match_lineups")
+                .select("id, formation, is_submitted")
+                .eq("fixture_id", Number(fixture.id))
+                .eq("team_id", Number(teamId))
+                .maybeSingle();
+
+        if (savedLineupError) {
+
+            console.error("Saved line-up loading error:", savedLineupError);
+
+            document.getElementById(
+                "matchLineupSaveMessage"
+            ).textContent = "Unable to retrieve the previously saved line-up.";
+
+        } else if (savedLineup) {
+
+            // Restore the saved formation
+            if (formationRows[savedLineup.formation]) {
+                formationSelect.value = savedLineup.formation;
+                renderFormationPitch(savedLineup.formation);
+            }
+
+            const { data: savedPlayers, error: savedPlayersError } =
+                await supabaseClient
+                    .from("match_lineup_players")
+                    .select(`
+                        player_id,
+                        selection_type,
+                        position_slot,
+                        display_order
+                    `)
+                    .eq("lineup_id", savedLineup.id)
+                    .order("display_order", { ascending: true });
+
+            if (savedPlayersError) {
+
+                console.error(
+                    "Saved line-up players loading error:",
+                    savedPlayersError
+                );
+
+                document.getElementById(
+                    "matchLineupSaveMessage"
+                ).textContent = "Unable to retrieve the saved player selections.";
+
+            } else {
+
+                const pitchSlots = Array.from(
+                    pitch.querySelectorAll("[data-position-slot]")
+                );
+
+                let unavailablePlayers = 0;
+
+                (savedPlayers || []).forEach(function (savedPlayer) {
+
+                    const player = eligiblePlayers.find(function (item) {
+                        return Number(item.id) === Number(savedPlayer.player_id);
+                    });
+
+                    if (!player) {
+                        unavailablePlayers++;
+                        return;
+                    }
+
+                    if (savedPlayer.selection_type === "Starter") {
+
+                        const slotIndex =
+                            Number(savedPlayer.position_slot) - 1;
+
+                        if (pitchSlots[slotIndex]) {
+                            lineupAssignments[
+                                pitchSlots[slotIndex].dataset.positionSlot
+                            ] = player;
+                        }
+
+                    } else if (
+                        savedPlayer.selection_type === "Substitute" &&
+                        benchAssignments.length < 7
+                    ) {
+
+                        benchAssignments.push(player);
+
+                    }
+
+                });
+
+                updateLineupPositionSlots();
+                updateLineupBench();
+
+                const saveMessage = document.getElementById(
+                    "matchLineupSaveMessage"
+                );
+
+                saveMessage.textContent = savedLineup.is_submitted
+                    ? "Previously submitted line-up restored."
+                    : "Previously saved draft restored.";
+
+                saveMessage.style.color = "#087a3b";
+
+                if (unavailablePlayers > 0) {
+                    saveMessage.textContent +=
+                        " Some previously selected players are no longer eligible and were not restored.";
+                    saveMessage.style.color = "#b00020";
+                }
+
+            }
+        }
 
         formationSelect.addEventListener(
             "change",
