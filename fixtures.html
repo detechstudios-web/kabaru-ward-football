@@ -3034,10 +3034,12 @@ document.addEventListener(
 
             return `
 
-                <article
-                    class="fixture-card"
-                    data-fixture-id="${escapeHtml(fixture.id)}"
-                >
+               <article
+    class="fixture-card"
+    data-fixture-id="${escapeHtml(fixture.id)}"
+    tabindex="0"
+    aria-label="Open match details"
+>
 
 
                     <div class="fixture-top">
