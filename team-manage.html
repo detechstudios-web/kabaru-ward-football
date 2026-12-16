@@ -4895,6 +4895,9 @@ function selectLineupPlayer(playerId) {
         selectedCard.style.outline = "3px solid #f5c542";
         selectedCard.style.background = "#eaf5ed";
     }
+    // Refresh bench to show the selected player
+    updateLineupBench();
+    
 }
         // SELECT A PLAYER DIRECTLY FROM THE PITCH
 function selectLineupPlayerOnPitch(slot) {
@@ -4926,6 +4929,8 @@ function selectLineupPlayerOnPitch(slot) {
     // Highlight the selected pitch position
     slot.style.outline = "3px solid #f5c542";
     slot.style.outlineOffset = "2px";
+        // Clear any previous bench selection highlight
+    updateLineupBench();
 }
 
 content.querySelectorAll(
@@ -5242,8 +5247,18 @@ function updateLineupBench() {
                     align-items:center;
                     gap:8px;
                     padding:8px;
-                    background:white;
-                    border:1px solid #d8e3dc;
+                    background:${
+    selectedLineupPlayer &&
+    String(selectedLineupPlayer.id) === String(player.id)
+        ? "#eaf5ed"
+        : "white"
+};
+border:${
+    selectedLineupPlayer &&
+    String(selectedLineupPlayer.id) === String(player.id)
+        ? "3px solid #f5c542"
+        : "1px solid #d8e3dc"
+};
                     border-radius:8px;
                     cursor:pointer;
                 "
