@@ -1927,6 +1927,263 @@ if (!requestedId && !requestedFixtureId) {
 
 
     try {
+                /* =================================================
+           LOAD UPCOMING FIXTURE DIRECTLY
+        ================================================= */
+
+        if (requestedFixtureId) {
+
+            const fixtureResponse =
+                await supabaseClient
+
+                    .from("fixtures")
+
+                    .select(`
+                        id,
+                        competition_id,
+                        home_team_id,
+                        away_team_id,
+                        match_date,
+                        kick_off,
+                        venue,
+                        matchday,
+                        status,
+                        competitions (
+                            id,
+                            name,
+                            season
+                        ),
+                        home_team:teams!fixtures_home_team_id_fkey (
+                            id,
+                            name,
+                            short_name,
+                            logo_url
+                        ),
+                        away_team:teams!fixtures_away_team_id_fkey (
+                            id,
+                            name,
+                            short_name,
+                            logo_url
+                        )
+                    `)
+
+                    .eq(
+                        "id",
+                        requestedFixtureId
+                    )
+
+                    .maybeSingle();
+
+
+            if (fixtureResponse.error) {
+                throw fixtureResponse.error;
+            }
+
+
+            const fixture =
+                fixtureResponse.data;
+
+
+            if (!fixture) {
+                throw new Error(
+                    "The requested fixture could not be found."
+                );
+            }
+
+
+            const competition =
+                fixture.competitions;
+
+            const home =
+                fixture.home_team;
+
+            const away =
+                fixture.away_team;
+
+
+            /* FIXTURE INFORMATION */
+
+            document.getElementById(
+                "competitionName"
+            ).textContent =
+                competition?.name ||
+                "Kabaru Ward Football";
+
+
+            document.getElementById(
+                "matchday"
+            ).textContent =
+                fixture.matchday
+                    ? "Matchday " + fixture.matchday
+                    : "Fixture";
+
+
+            document.getElementById(
+                "homeTeamName"
+            ).textContent =
+                home?.name || "Home Team";
+
+
+            document.getElementById(
+                "homeTeamShort"
+            ).textContent =
+                home?.short_name || "";
+
+
+            document.getElementById(
+                "awayTeamName"
+            ).textContent =
+                away?.name || "Away Team";
+
+
+            document.getElementById(
+                "awayTeamShort"
+            ).textContent =
+                away?.short_name || "";
+
+
+            document.getElementById(
+                "matchDate"
+            ).textContent =
+                formatDate(fixture.match_date);
+
+
+            document.getElementById(
+                "kickOff"
+            ).textContent =
+                formatKickoff(fixture.kick_off);
+
+
+            document.getElementById(
+                "venue"
+            ).textContent =
+                fixture.venue || "Venue not specified";
+
+
+            document.getElementById(
+                "fixtureStatus"
+            ).textContent =
+                fixture.status || "Scheduled";
+
+
+            /* UPCOMING MATCH SCORE AREA */
+
+            document.querySelector(
+                ".final-label"
+            ).textContent = "UPCOMING FIXTURE";
+
+
+            document.getElementById(
+                "homeScore"
+            ).textContent = "—";
+
+
+            document.getElementById(
+                "awayScore"
+            ).textContent = "—";
+
+
+            /* TEAM LOGOS */
+
+            setupLogo(
+                "homeLogo",
+                "homeLogoPlaceholder",
+                home?.logo_url
+            );
+
+
+            setupLogo(
+                "awayLogo",
+                "awayLogoPlaceholder",
+                away?.logo_url
+            );
+
+
+            /* TEAM PROFILE LINKS */
+
+            if (home?.id) {
+
+                const homeUrl =
+                    "team.html?id=" +
+                    encodeURIComponent(home.id);
+
+
+                document.getElementById(
+                    "homeTeamLink"
+                ).href = homeUrl;
+
+
+                document.getElementById(
+                    "homeButton"
+                ).href = homeUrl;
+
+            }
+
+
+            if (away?.id) {
+
+                const awayUrl =
+                    "team.html?id=" +
+                    encodeURIComponent(away.id);
+
+
+                document.getElementById(
+                    "awayTeamLink"
+                ).href = awayUrl;
+
+
+                document.getElementById(
+                    "awayButton"
+                ).href = awayUrl;
+
+            }
+
+
+            /* HIDE RESULT-ONLY SECTIONS */
+
+            [
+                "matchReport",
+                "goalsList",
+                "cardsList",
+                "summaryList",
+                "statsBody"
+            ].forEach(id => {
+
+                const element =
+                    document.getElementById(id);
+
+                if (element) {
+
+                    const section =
+                        element.closest(".card");
+
+                    if (section) {
+                        section.style.display = "none";
+                    }
+
+                }
+
+            });
+
+
+            /* LOAD PUBLIC SUBMITTED LINE-UPS */
+
+            loadPublicMatchLineups(
+                fixture,
+                home,
+                away
+            );
+
+
+            /* SHOW FIXTURE PAGE */
+
+            loading.style.display = "none";
+
+            content.style.display = "block";
+
+            return;
+
+        }
 
         /* =================================================
            FIRST: TRY RESULT ID
