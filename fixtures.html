@@ -3888,7 +3888,97 @@ document.addEventListener(
             "change",
             renderFixtures
         );
+/* =================================================
+   OPEN MATCH DETAILS FROM FIXTURE CARD
+   ================================================= */
 
+function openFixtureDetails(card) {
+
+    const fixtureId =
+        card.dataset.fixtureId;
+
+    if (!fixtureId) {
+        return;
+    }
+
+    const fixture =
+        allFixtures.find(function (item) {
+            return String(item.id) === String(fixtureId);
+        });
+
+    if (!fixture) {
+        return;
+    }
+
+    const result =
+        getResult(fixture.id);
+
+    /* Keep completed matches using their result ID */
+
+    if (isCompleted(fixture) && result) {
+
+        window.location.href =
+            "match-details.html?id=" +
+            encodeURIComponent(result.id);
+
+        return;
+    }
+
+    /* Upcoming fixtures use their fixture ID */
+
+    window.location.href =
+        "match-details.html?fixture_id=" +
+        encodeURIComponent(fixture.id);
+
+}
+
+
+fixturesContainer.addEventListener(
+    "click",
+    function(event) {
+
+        /* Preserve team profile and button links */
+
+        if (event.target.closest("a, button, select, input")) {
+            return;
+        }
+
+        const card =
+            event.target.closest(".fixture-card");
+
+        if (!card) {
+            return;
+        }
+
+        openFixtureDetails(card);
+
+    }
+);
+
+
+fixturesContainer.addEventListener(
+    "keydown",
+    function(event) {
+
+        const card = event.target.closest(".fixture-card");
+
+        if (!card || event.target !== card) {
+            return;
+        }
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+
+            event.preventDefault();
+
+            openFixtureDetails(card);
+
+        }
+
+    }
+);
 
         /* =================================================
            START
