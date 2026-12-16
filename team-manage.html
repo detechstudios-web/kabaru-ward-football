@@ -5797,24 +5797,24 @@ updateLineupBench();
 
 
 
-             const saveMessage = document.getElementById(
+     const restoreMessage = document.getElementById(
     "matchLineupSaveMessage"
 );
 
 if (savedLineup) {
 
-    saveMessage.textContent = savedLineup.is_submitted
+    restoreMessage.textContent = savedLineup.is_submitted
         ? "Previously submitted line-up restored."
         : "Previously saved draft restored.";
 
-    saveMessage.style.color = "#087a3b";
+    restoreMessage.style.color = "#087a3b";
 
 } else {
 
-    saveMessage.textContent =
+    restoreMessage.textContent =
         "No saved line-up yet. Build your line-up below.";
 
-    saveMessage.style.color = "#555";
+    restoreMessage.style.color = "#555";
 
 }
 
