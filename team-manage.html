@@ -5797,24 +5797,26 @@ updateLineupBench();
 
 
 
-                const saveMessage = document.getElementById(
-                    "matchLineupSaveMessage"
-                );
+             const saveMessage = document.getElementById(
+    "matchLineupSaveMessage"
+);
 
-                saveMessage.textContent = savedLineup.is_submitted
-                    ? "Previously submitted line-up restored."
-                    : "Previously saved draft restored.";
+if (savedLineup) {
 
-                saveMessage.style.color = "#087a3b";
+    saveMessage.textContent = savedLineup.is_submitted
+        ? "Previously submitted line-up restored."
+        : "Previously saved draft restored.";
 
-                if (unavailablePlayers > 0) {
-                    saveMessage.textContent +=
-                        " Some previously selected players are no longer eligible and were not restored.";
-                    saveMessage.style.color = "#b00020";
-                }
+    saveMessage.style.color = "#087a3b";
 
-            }
-        }
+} else {
+
+    saveMessage.textContent =
+        "No saved line-up yet. Build your line-up below.";
+
+    saveMessage.style.color = "#555";
+
+}
 
         formationSelect.addEventListener(
             "change",
