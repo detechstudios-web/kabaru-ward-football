@@ -5341,45 +5341,81 @@ benchContainer.addEventListener("click", function () {
     });
 
 });
+
 function assignPlayerToPosition(slot) {
 
     if (!selectedLineupPlayer) {
         return;
     }
 
-    const selectedId = String(
-        selectedLineupPlayer.id
-    );
-
+    const selectedId = String(selectedLineupPlayer.id);
     const targetKey = slot.dataset.positionSlot;
 
-    const previousKey = Object.keys(
-        lineupAssignments
-    ).find(function (key) {
-        return String(lineupAssignments[key].id) === selectedId;
-    });
+    // Find whether this player is already on the pitch
+    const previousKey = Object.keys(lineupAssignments).find(
+        function (key) {
+            return String(lineupAssignments[key].id) === selectedId;
+        }
+    );
 
-    const playerAlreadyAtTarget =
-        lineupAssignments[targetKey];
+    // Find whether this player is already on the bench
+    const benchIndex = benchAssignments.findIndex(
+        function (player) {
+            return String(player.id) === selectedId;
+        }
+    );
 
+    const playerAlreadyAtTarget = lineupAssignments[targetKey];
+
+    // If the target is occupied, protect the player already there
+    if (
+        playerAlreadyAtTarget &&
+        String(playerAlreadyAtTarget.id) !== selectedId &&
+        !previousKey &&
+        benchIndex === -1 &&
+        benchAssignments.length >= 7
+    ) {
+        alert("The substitutes bench is full. Remove a substitute first.");
+        return;
+    }
+
+    // Remove the selected player from their previous position
     if (previousKey) {
         delete lineupAssignments[previousKey];
     }
 
-    if (playerAlreadyAtTarget && previousKey) {
-        lineupAssignments[previousKey] =
-            playerAlreadyAtTarget;
+    // If selected from the bench, remove them from the bench
+    if (benchIndex !== -1) {
+        benchAssignments.splice(benchIndex, 1);
     }
 
-    lineupAssignments[targetKey] =
-        selectedLineupPlayer;
+    // Move the displaced player to the bench when necessary
+    if (
+        playerAlreadyAtTarget &&
+        String(playerAlreadyAtTarget.id) !== selectedId
+    ) {
 
+        if (previousKey) {
+            // Swap the two starting players
+            lineupAssignments[previousKey] = playerAlreadyAtTarget;
+
+        } else {
+            // Move the displaced player to the substitutes bench
+            benchAssignments.push(playerAlreadyAtTarget);
+        }
+    }
+
+    // Place the selected player in the chosen position
+    lineupAssignments[targetKey] = selectedLineupPlayer;
+
+    // Refresh the pitch and substitutes bench
     updateLineupPositionSlots();
+    updateLineupBench();
 
-    // COMPLETE THIS SELECTION AND CLEAR IT
+    // Clear selection
     selectedLineupPlayer = null;
 
-        content.querySelectorAll(
+    content.querySelectorAll(
         ".match-lineup-player-card"
     ).forEach(function (card) {
         card.style.outline = "none";
@@ -5388,11 +5424,12 @@ function assignPlayerToPosition(slot) {
 
     pitch.querySelectorAll(
         "[data-position-slot]"
-    ).forEach(function (slot) {
-        slot.style.outline = "none";
-        slot.style.outlineOffset = "";
+    ).forEach(function (positionSlot) {
+        positionSlot.style.outline = "none";
+        positionSlot.style.outlineOffset = "";
     });
 }
+
 
 
         function renderFormationPitch(formation) {
