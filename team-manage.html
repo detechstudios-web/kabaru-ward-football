@@ -5720,7 +5720,187 @@ Array.from(pitch.children).forEach(function (element) {
                 renderFormationPitch(this.value);
             }
         );
-    
+          // SAVE OR SUBMIT THE TEAM'S MATCH LINE-UP
+
+        const saveDraftButton = document.getElementById(
+            "saveMatchLineupDraft"
+        );
+
+        const submitLineupButton = document.getElementById(
+            "submitMatchLineup"
+        );
+
+        const saveMessage = document.getElementById(
+            "matchLineupSaveMessage"
+        );
+
+        async function saveMatchLineup(submit) {
+
+            if (!fixture || !["Scheduled", "Published"].includes(fixture.status)) {
+                saveMessage.textContent =
+                    "This fixture is locked. The line-up cannot be changed.";
+
+                saveMessage.style.color = "#b00020";
+                return;
+            }
+
+            const positionSlots = Array.from(
+                pitch.querySelectorAll("[data-position-slot]")
+            );
+
+            const starterRows = [];
+
+            positionSlots.forEach(function (slot, index) {
+
+                const player = lineupAssignments[
+                    slot.dataset.positionSlot
+                ];
+
+                if (player) {
+                    starterRows.push({
+                        player_id: Number(player.id),
+                        selection_type: "Starter",
+                        position_slot: index + 1,
+                        display_order: index + 1
+                    });
+                }
+
+            });
+
+            if (submit && starterRows.length !== 11) {
+                saveMessage.textContent =
+                    "You must assign all 11 starting players before submitting.";
+
+                saveMessage.style.color = "#b00020";
+                return;
+            }
+
+            if (benchAssignments.length > 7) {
+                saveMessage.textContent =
+                    "The substitutes bench cannot exceed 7 players.";
+
+                saveMessage.style.color = "#b00020";
+                return;
+            }
+
+            const playerRows = [
+                ...starterRows,
+                ...benchAssignments.map(function (player, index) {
+                    return {
+                        player_id: Number(player.id),
+                        selection_type: "Substitute",
+                        position_slot: null,
+                        display_order: index + 1
+                    };
+                })
+            ];
+
+            saveDraftButton.disabled = true;
+            submitLineupButton.disabled = true;
+
+            saveMessage.textContent = "Saving line-up...";
+            saveMessage.style.color = "#555";
+
+            try {
+
+                // Create or retrieve this team's line-up for the fixture
+                const { data: lineup, error: lineupError } =
+                    await supabaseClient
+                        .from("match_lineups")
+                        .upsert({
+                            fixture_id: Number(fixture.id),
+                            team_id: Number(teamId),
+                            formation: formationSelect.value,
+                            is_submitted: false
+                        }, {
+                            onConflict: "fixture_id,team_id"
+                        })
+                        .select("id")
+                        .single();
+
+                if (lineupError) {
+                    throw lineupError;
+                }
+
+                // Replace the previously saved player selections
+                const { error: deleteError } =
+                    await supabaseClient
+                        .from("match_lineup_players")
+                        .delete()
+                        .eq("lineup_id", lineup.id);
+
+                if (deleteError) {
+                    throw deleteError;
+                }
+
+                // Attach the current starting eleven and substitutes
+                if (playerRows.length > 0) {
+
+                    const rowsToInsert = playerRows.map(function (player) {
+                        return {
+                            ...player,
+                            lineup_id: lineup.id
+                        };
+                    });
+
+                    const { error: insertError } =
+                        await supabaseClient
+                            .from("match_lineup_players")
+                            .insert(rowsToInsert);
+
+                    if (insertError) {
+                        throw insertError;
+                    }
+                }
+
+                // Publish only after all player selections are saved
+                if (submit) {
+
+                    const { error: submitError } =
+                        await supabaseClient
+                            .from("match_lineups")
+                            .update({
+                                is_submitted: true
+                            })
+                            .eq("id", lineup.id);
+
+                    if (submitError) {
+                        throw submitError;
+                    }
+                }
+
+                saveMessage.textContent = submit
+                    ? "Line-up submitted successfully."
+                    : "Line-up draft saved successfully.";
+
+                saveMessage.style.color = "#087a3b";
+
+            }
+            catch (error) {
+
+                console.error("Match line-up save error:", error);
+
+                saveMessage.textContent =
+                    error.message || "Unable to save the line-up.";
+
+                saveMessage.style.color = "#b00020";
+
+            }
+            finally {
+
+                saveDraftButton.disabled = false;
+                submitLineupButton.disabled = false;
+
+            }
+        }
+
+        saveDraftButton.addEventListener("click", function () {
+            saveMatchLineup(false);
+        });
+
+        submitLineupButton.addEventListener("click", function () {
+            saveMatchLineup(true);
+        });  
 
     } catch (error) {
 
