@@ -5027,6 +5027,7 @@ content.querySelectorAll(
                     automatically according to your formation.
                 </p>
 
+                
                 <div
                     id="matchLineupPitch"
                     style="
@@ -5055,6 +5056,43 @@ content.querySelectorAll(
                 <p style="text-align:center;margin-top:10px;color:#666;">
                     Goalkeeper is shown at the bottom of the pitch.
                 </p>
+
+                <div
+                    id="matchLineupBench"
+                    style="
+                        max-width:480px;
+                        margin:25px auto 0;
+                        padding:16px;
+                        background:#f4f7f5;
+                        border:1px solid #d8e3dc;
+                        border-radius:12px;
+                    "
+                >
+                    <h3 style="margin:0 0 6px;color:#04351f;">
+                        Substitutes Bench
+                    </h3>
+
+                    <p style="margin:0 0 12px;color:#666;font-size:13px;">
+                        Select up to 7 substitutes.
+                    </p>
+
+                    <div
+                        id="matchLineupBenchPlayers"
+                        style="
+                            display:grid;
+                            grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+                            gap:10px;
+                        "
+                    ></div>
+
+                    <p
+                        id="matchLineupBenchCount"
+                        style="margin:12px 0 0;color:#075b35;font-weight:700;"
+                    >
+                        0 / 7 substitutes selected
+                    </p>
+                </div>
+
 
             </div>
         `);
