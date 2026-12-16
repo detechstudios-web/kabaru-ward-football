@@ -5271,13 +5271,76 @@ function updateLineupBench() {
         ".match-lineup-bench-card"
     ).forEach(function (card) {
 
-        card.addEventListener("click", function () {
-            selectLineupPlayer(this.dataset.playerId);
-        });
+       card.addEventListener("click", function (event) {
+    event.stopPropagation();
+    selectLineupPlayer(this.dataset.playerId);
+});
 
     });
 }
 
+        // ADD SELECTED PLAYER TO THE SUBSTITUTE BENCH
+
+benchContainer.addEventListener("click", function () {
+
+    if (!selectedLineupPlayer) {
+        return;
+    }
+
+    const playerId = String(selectedLineupPlayer.id);
+
+    // Prevent duplicate selection
+    const alreadyOnBench = benchAssignments.some(
+        function (player) {
+            return String(player.id) === playerId;
+        }
+    );
+
+    if (alreadyOnBench) {
+        selectedLineupPlayer = null;
+        return;
+    }
+
+    // Maximum of seven substitutes
+    if (benchAssignments.length >= 7) {
+        alert("The substitutes bench is full. Maximum: 7 players.");
+        return;
+    }
+
+    // Remove player from the starting eleven if already assigned
+    Object.keys(lineupAssignments).forEach(function (key) {
+
+        if (String(lineupAssignments[key].id) === playerId) {
+            delete lineupAssignments[key];
+        }
+
+    });
+
+    // Add player to the bench
+    benchAssignments.push(selectedLineupPlayer);
+
+    // Clear selection
+    selectedLineupPlayer = null;
+
+    // Refresh both displays
+    updateLineupPositionSlots();
+    updateLineupBench();
+
+    content.querySelectorAll(
+        ".match-lineup-player-card"
+    ).forEach(function (card) {
+        card.style.outline = "none";
+        card.style.background = "";
+    });
+
+    pitch.querySelectorAll(
+        "[data-position-slot]"
+    ).forEach(function (slot) {
+        slot.style.outline = "none";
+        slot.style.outlineOffset = "";
+    });
+
+});
 function assignPlayerToPosition(slot) {
 
     if (!selectedLineupPlayer) {
