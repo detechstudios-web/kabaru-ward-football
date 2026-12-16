@@ -5712,8 +5712,88 @@ Array.from(pitch.children).forEach(function (element) {
 
         }
 
-        renderFormationPitch(formationSelect.value);
-                // RESTORE THIS TEAM'S PREVIOUSLY SAVED LINE-UP
+// RESTORE THIS TEAM'S PREVIOUSLY SAVED LINE-UP
+
+const { data: savedLineup, error: savedLineupError } =
+    await supabaseClient
+        .from("match_lineups")
+        .select("id, formation, is_submitted")
+        .eq("fixture_id", Number(fixture.id))
+        .eq("team_id", Number(teamId))
+        .maybeSingle();
+
+if (savedLineupError) {
+    throw savedLineupError;
+}
+
+let savedPlayers = [];
+
+if (savedLineup) {
+
+    const { data: savedPlayerRows, error: savedPlayersError } =
+        await supabaseClient
+            .from("match_lineup_players")
+            .select("player_id, selection_type, position_slot, display_order")
+            .eq("lineup_id", savedLineup.id)
+            .order("display_order", { ascending: true });
+
+    if (savedPlayersError) {
+        throw savedPlayersError;
+    }
+
+    savedPlayers = savedPlayerRows || [];
+
+    // Restore the previously selected formation
+    formationSelect.value = savedLineup.formation;
+}
+
+// Build the pitch using the saved formation
+renderFormationPitch(formationSelect.value);
+
+// Restore starting players to their saved positions
+const restoredPositionSlots = Array.from(
+    pitch.querySelectorAll("[data-position-slot]")
+);
+
+savedPlayers
+    .filter(function (row) {
+        return row.selection_type === "Starter";
+    })
+    .forEach(function (row) {
+
+        const player = eligiblePlayers.find(function (item) {
+            return String(item.id) === String(row.player_id);
+        });
+
+        const slot = restoredPositionSlots[row.position_slot - 1];
+
+        if (player && slot) {
+            lineupAssignments[slot.dataset.positionSlot] = player;
+        }
+    });
+
+// Restore substitutes in their saved order
+savedPlayers
+    .filter(function (row) {
+        return row.selection_type === "Substitute";
+    })
+    .sort(function (a, b) {
+        return a.display_order - b.display_order;
+    })
+    .forEach(function (row) {
+
+        const player = eligiblePlayers.find(function (item) {
+            return String(item.id) === String(row.player_id);
+        });
+
+        if (player) {
+            benchAssignments.push(player);
+        }
+    });
+
+// Refresh the pitch and substitutes bench
+updateLineupPositionSlots();
+updateLineupBench();                // RESTORE THIS TEAM'S PREVIOUSLY SAVED LINE-UP
 
         const { data: savedLineup, error: savedLineupError } =
             await supabaseClient
