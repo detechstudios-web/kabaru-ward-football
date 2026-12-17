@@ -746,10 +746,11 @@ a {
         font-size: 8px;
     }
 
-    .lineup-pitch-half::before {
-        width: 75px;
-        height: 75px;
-    }
+  .lineup-public-pitch.two-teams::before,
+.lineup-public-pitch.one-team .lineup-pitch-half::before {
+    width: 75px;
+    height: 75px;
+}
 
     .lineup-public-benches {
         grid-template-columns: 1fr;
