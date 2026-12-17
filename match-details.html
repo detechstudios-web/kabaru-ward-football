@@ -521,7 +521,23 @@ a {
     border-top: 2px solid rgba(255,255,255,.9);
 }
 
-.lineup-pitch-half::before {
+/* Centre circle for a full two-team pitch */
+.lineup-public-pitch.two-teams::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/* Keep the circle for a single-team display */
+.lineup-public-pitch.one-team .lineup-pitch-half::before {
     content: "";
     position: absolute;
     left: 50%;
