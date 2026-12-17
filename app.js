@@ -244,99 +244,181 @@ const redCardsEl =
     }
 
 
+   
+async function uploadImage(
+    file,
+    bucketName,
+    folderName
+) {
+
+    if (!file) {
+        return null;
+    }
+
+    if (!file.type || !file.type.startsWith("image/")) {
+        throw new Error(
+            "Please select an image file."
+        );
+    }
+
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    if (file.size > MAX_FILE_SIZE) {
+        throw new Error(
+            "Each image must be 5MB or smaller."
+        );
+    }
+
     // ========================================
-    // HELPER: UPLOAD IMAGE
+    // OPTIMIZE IMAGE BEFORE UPLOAD
     // ========================================
 
-    async function uploadImage(
-        file,
-        bucketName,
-        folderName
+    let uploadFile = file;
+    let uploadContentType = file.type;
+
+    // Preserve SVG logos and animated GIF files.
+    if (
+        file.type !== "image/svg+xml" &&
+        file.type !== "image/gif"
     ) {
 
-        if (!file) {
-            return null;
-        }
+        try {
 
-        if (!file.type.startsWith("image/")) {
-            throw new Error(
-                "Please select an image file."
+            const bitmap = await createImageBitmap(file);
+
+            const maxDimension =
+                bucketName === "team-logos" ? 512 : 800;
+
+            const scale = Math.min(
+                1,
+                maxDimension / Math.max(
+                    bitmap.width,
+                    bitmap.height
+                )
             );
-        }
 
-        const MAX_FILE_SIZE =
-            5 * 1024 * 1024;
+            const canvas = document.createElement("canvas");
 
-        if (file.size > MAX_FILE_SIZE) {
-            throw new Error(
-                "Each image must be 5MB or smaller."
+            canvas.width = Math.max(
+                1,
+                Math.round(bitmap.width * scale)
             );
-        }
 
-        const originalName =
-            file.name || "image";
-
-        const extension =
-            originalName
-                .split(".")
-                .pop()
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, "");
-
-        const safeExtension =
-            extension || "jpg";
-
-        const randomPart =
-            Math.random()
-                .toString(36)
-                .substring(2, 10);
-
-        const fileName =
-            `${folderName}/${Date.now()}-${randomPart}.${safeExtension}`;
-
-
-        const {
-            error: uploadError
-        } =
-            await supabaseClient
-                .storage
-                .from(bucketName)
-                .upload(
-                    fileName,
-                    file,
-                    {
-                        cacheControl: "3600",
-                        upsert: false,
-                        contentType:
-                            file.type
-                    }
-                );
-
-        if (uploadError) {
-            throw uploadError;
-        }
-
-
-        const {
-            data: publicUrlData
-        } =
-            supabaseClient
-                .storage
-                .from(bucketName)
-                .getPublicUrl(fileName);
-
-
-        if (
-            !publicUrlData ||
-            !publicUrlData.publicUrl
-        ) {
-            throw new Error(
-                "Image uploaded but public URL could not be created."
+            canvas.height = Math.max(
+                1,
+                Math.round(bitmap.height * scale)
             );
-        }
 
-        return publicUrlData.publicUrl;
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Image processing unavailable.");
+            }
+
+            context.drawImage(
+                bitmap,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            bitmap.close();
+
+            const optimizedBlob = await new Promise(
+                function (resolve) {
+                    canvas.toBlob(
+                        resolve,
+                        "image/webp",
+                        0.82
+                    );
+                }
+            );
+
+            if (
+                optimizedBlob &&
+                optimizedBlob.type === "image/webp"
+            ) {
+                uploadFile = optimizedBlob;
+                uploadContentType = "image/webp";
+            }
+
+        } catch (optimizationError) {
+
+            console.warn(
+                "Image optimization unavailable; uploading original image:",
+                optimizationError
+            );
+
+            uploadFile = file;
+            uploadContentType = file.type;
+        }
     }
+
+    // ========================================
+    // GENERATE FILE NAME
+    // ========================================
+
+    const extension =
+        uploadContentType === "image/webp"
+            ? "webp"
+            : (
+                file.name.split(".").pop().toLowerCase()
+                    .replace(/[^a-z0-9]/g, "") || "jpg"
+            );
+
+    const randomPart =
+        Math.random().toString(36).substring(2, 10);
+
+    const fileName =
+        `${folderName}/${Date.now()}-${randomPart}.${extension}`;
+
+    // ========================================
+    // UPLOAD TO SUPABASE
+    // ========================================
+
+    const {
+        error: uploadError
+    } = await supabaseClient
+        .storage
+        .from(bucketName)
+        .upload(
+            fileName,
+            uploadFile,
+            {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: uploadContentType
+            }
+        );
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    // ========================================
+    // GET PUBLIC URL
+    // ========================================
+
+    const {
+        data: publicUrlData
+    } = supabaseClient
+        .storage
+        .from(bucketName)
+        .getPublicUrl(fileName);
+
+    if (
+        !publicUrlData ||
+        !publicUrlData.publicUrl
+    ) {
+        throw new Error(
+            "Image uploaded but public URL could not be created."
+        );
+    }
+
+    return publicUrlData.publicUrl;
+}
+
 
 
     // ========================================
