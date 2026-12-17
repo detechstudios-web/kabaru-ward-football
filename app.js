@@ -1067,6 +1067,13 @@ if (
 
                 card.className =
                     "fixture-card";
+                card.style.cursor = "pointer";
+
+card.addEventListener("click", function () {
+    window.location.href =
+        "match-details.html?fixture_id=" +
+        encodeURIComponent(fixture.id);
+});
 
                 card.innerHTML = `
                     <div
