@@ -1271,13 +1271,55 @@ a {
 
         </section>
 
+<!-- MATCH PAGE NAVIGATION -->
 
+<div class="match-view-tabs">
+
+    <button
+        type="button"
+        id="matchDetailsTab"
+        class="match-view-tab active"
+        onclick="showMatchView('details')"
+    >
+        MATCH DETAILS
+    </button>
+
+    <button
+        type="button"
+        id="matchLineupTab"
+        class="match-view-tab"
+        onclick="showMatchView('lineup')"
+    >
+        LINE-UP
+    </button>
+
+</div>
+
+<!-- MATCH DETAILS VIEW -->
+
+<div id="matchDetailsView">
         <!-- =================================================
              CONTENT GRID
         ================================================= -->
 
         <div class="content-grid">
+<section
+    id="fixtureDetailsNotice"
+    class="card full"
+    style="display:none;"
+>
 
+    <div class="card-title">
+        Fixture Information
+    </div>
+
+    <p class="report">
+        This match has not yet been played.
+        Match results, reports, goals and statistics
+        will be available after the match is completed.
+    </p>
+
+</section>
 
             <!-- MATCH REPORT -->
 
