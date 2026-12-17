@@ -1669,352 +1669,455 @@ function setupLogo(
    LOAD PUBLIC MATCH LINE-UPS
 ===================================================== */
 
-async function loadPublicMatchLineups(
-    fixture,
-    home,
-    away
-) {
+async function loadPublicMatchLineups(fixture, home, away) {
 
-    const homeName =
-        document.getElementById("homeLineupTeamName");
+    const message = document.getElementById("lineupAvailabilityMessage");
+    const pitchContainer = document.getElementById("lineupPitchContainer");
+    const benchesContainer = document.getElementById("lineupBenches");
 
-    const awayName =
-        document.getElementById("awayLineupTeamName");
+    if (!message || !pitchContainer || !benchesContainer) {
+        return;
+    }
 
-    const homeFormation =
-        document.getElementById("homeLineupFormation");
+    message.style.display = "block";
+    message.textContent = "Loading submitted line-ups...";
+    pitchContainer.style.display = "none";
+    benchesContainer.style.display = "none";
+    pitchContainer.innerHTML = "";
+    benchesContainer.innerHTML = "";
 
-    const awayFormation =
-        document.getElementById("awayLineupFormation");
+    const escapeHtml = function (value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    };
 
-    const homeStarting =
-        document.getElementById("homeStartingPlayers");
-
-    const awayStarting =
-        document.getElementById("awayStartingPlayers");
-
-    const homeSubs =
-        document.getElementById("homeSubstitutes");
-
-    const awaySubs =
-        document.getElementById("awaySubstitutes");
-
-
-    homeName.textContent =
-        home?.name || "Home Team";
-
-    awayName.textContent =
-        away?.name || "Away Team";
-
+    const formationRows = {
+        "4-4-2": [
+            ["ST", "ST"],
+            ["LM", "CM", "CM", "RM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "4-3-3": [
+            ["LW", "ST", "RW"],
+            ["CM", "CM", "CM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "4-2-3-1": [
+            ["ST"],
+            ["LAM", "CAM", "RAM"],
+            ["CDM", "CDM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "3-5-2": [
+            ["ST", "ST"],
+            ["LM", "CM", "CAM", "CM", "RM"],
+            ["CB", "CB", "CB"],
+            ["GK"]
+        ],
+        "3-4-3": [
+            ["LW", "ST", "RW"],
+            ["LM", "CM", "CM", "RM"],
+            ["CB", "CB", "CB"],
+            ["GK"]
+        ],
+        "4-1-4-1": [
+            ["ST"],
+            ["LM", "CM", "CM", "RM"],
+            ["CDM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "5-3-2": [
+            ["ST", "ST"],
+            ["LWB", "CM", "CAM", "CM", "RWB"],
+            ["CB", "CB", "CB"],
+            ["GK"]
+        ],
+        "5-4-1": [
+            ["ST"],
+            ["LM", "CM", "CM", "RM"],
+            ["LB", "CB", "CB", "CB", "RB"],
+            ["GK"]
+        ]
+    };
 
     try {
 
-        const lineupResponse =
-            await supabaseClient
-                .from("match_lineups")
-                .select(`
-                    id,
-                    team_id,
-                    formation
-                `)
-                .eq("fixture_id", fixture.id)
-                .eq("is_submitted", true);
+        // Get only line-ups that have actually been submitted.
+        const { data: lineups, error: lineupError } = await supabaseClient
+            .from("match_lineups")
+            .select("id, fixture_id, team_id, formation, is_submitted")
+            .eq("fixture_id", fixture.id)
+            .eq("is_submitted", true);
 
-
-        if (lineupResponse.error) {
-            throw lineupResponse.error;
+        if (lineupError) {
+            throw lineupError;
         }
 
+        const homeLineup = (lineups || []).find(function (lineup) {
+            return String(lineup.team_id) === String(home.id);
+        });
 
-        const lineups =
-            lineupResponse.data || [];
+        const awayLineup = (lineups || []).find(function (lineup) {
+            return String(lineup.team_id) === String(away.id);
+        });
 
+        if (!homeLineup && !awayLineup) {
+            message.textContent =
+                "Neither team has submitted its line-up yet.";
 
-        const homeLineup =
-            lineups.find(
-                item =>
-                    String(item.team_id) ===
-                    String(home?.id)
-            );
-
-        const awayLineup =
-            lineups.find(
-                item =>
-                    String(item.team_id) ===
-                    String(away?.id)
-            );
-
-
-        function showUnavailable(
-            formationElement,
-            startingElement,
-            subsElement
-        ) {
-
-            formationElement.textContent =
-                "Formation not available";
-
-            startingElement.innerHTML =
-                `<div class="lineup-empty">
-                    Line-up not yet submitted.
-                </div>`;
-
-            subsElement.innerHTML =
-                `<div class="lineup-empty">
-                    No substitutes listed.
-                </div>`;
-
-        }
-
-
-        if (!homeLineup) {
-            showUnavailable(
-                homeFormation,
-                homeStarting,
-                homeSubs
-            );
-        }
-
-        if (!awayLineup) {
-            showUnavailable(
-                awayFormation,
-                awayStarting,
-                awaySubs
-            );
-        }
-
-
-        const submittedLineups =
-            lineups.filter(
-                item =>
-                    String(item.team_id) ===
-                        String(home?.id) ||
-                    String(item.team_id) ===
-                        String(away?.id)
-            );
-
-
-        if (!submittedLineups.length) {
             return;
         }
 
+        const activeLineups = [];
 
-        const lineupIds =
-            submittedLineups.map(
-                item => item.id
-            );
-
-
-        const playerRowsResponse =
-            await supabaseClient
-                .from("match_lineup_players")
-                .select(`
-                    lineup_id,
-                    player_id,
-                    selection_type,
-                    position_slot,
-                    display_order
-                `)
-                .in("lineup_id", lineupIds)
-                .order("display_order", {
-                    ascending: true
-                });
-
-
-        if (playerRowsResponse.error) {
-            throw playerRowsResponse.error;
+        if (awayLineup) {
+            activeLineups.push({
+                lineup: awayLineup,
+                team: away,
+                side: "away"
+            });
         }
 
-
-        const playerRows =
-            playerRowsResponse.data || [];
-
-
-        const playerIds =
-            [...new Set(
-                playerRows.map(
-                    row => row.player_id
-                )
-            )];
-
-
-        let players = [];
-
-
-        if (playerIds.length) {
-
-            const playersResponse =
-                await supabaseClient
-                    .from("players")
-                    .select(`
-                        id,
-                        full_name,
-                        jersey_number
-                    `)
-                    .in("id", playerIds);
-
-
-            if (playersResponse.error) {
-                throw playersResponse.error;
-            }
-
-
-            players =
-                playersResponse.data || [];
-
+        if (homeLineup) {
+            activeLineups.push({
+                lineup: homeLineup,
+                team: home,
+                side: "home"
+            });
         }
 
-
-        const playerMap = {};
-
-
-        players.forEach(player => {
-            playerMap[player.id] = player;
+        // Load the selected players for the submitted line-ups.
+        const lineupIds = activeLineups.map(function (item) {
+            return item.lineup.id;
         });
 
+        const { data: lineupPlayers, error: playersError } =
+            await supabaseClient
+                .from("match_lineup_players")
+                .select(
+                    "lineup_id, player_id, selection_type, position_slot, display_order"
+                )
+                .in("lineup_id", lineupIds);
 
-        function renderTeamLineup(
-            lineup,
-            formationElement,
-            startingElement,
-            subsElement
-        ) {
+        if (playersError) {
+            throw playersError;
+        }
 
-            if (!lineup) {
-                return;
+        const playerIds = [
+            ...new Set((lineupPlayers || []).map(function (item) {
+                return item.player_id;
+            }))
+        ];
+
+        let playerRecords = [];
+
+        if (playerIds.length > 0) {
+
+            const { data, error } = await supabaseClient
+                .from("players")
+                .select("id, full_name, jersey_number, photo_url")
+                .in("id", playerIds);
+
+            if (error) {
+                throw error;
             }
 
+            playerRecords = data || [];
+        }
 
-            formationElement.textContent =
-                "Formation: " +
-                lineup.formation;
+        const playerById = new Map();
 
+        playerRecords.forEach(function (player) {
+            playerById.set(String(player.id), player);
+        });
 
-            const teamRows =
-                playerRows.filter(
-                    row =>
-                        String(row.lineup_id) ===
-                        String(lineup.id)
+        const getPlayerPhoto = function (player) {
+
+            if (!player || !player.photo_url) {
+                return `
+                    <div class="lineup-photo-fallback">⚽</div>
+                `;
+            }
+
+            return `
+                <img
+                    src="${escapeHtml(player.photo_url)}"
+                    alt="${escapeHtml(player.full_name)}"
+                    loading="lazy"
+                    onerror="this.outerHTML='<div class=&quot;lineup-photo-fallback&quot;>⚽</div>'"
+                >
+            `;
+        };
+
+        const getTeamName = function (team) {
+            return escapeHtml(
+                team.name || team.team_name || "Team"
+            );
+        };
+
+        const renderPlayerOnPitch = function (
+            player,
+            x,
+            y,
+            position
+        ) {
+
+            if (!player) {
+                return "";
+            }
+
+            const name = escapeHtml(player.full_name || "Player");
+            const number = escapeHtml(
+                player.jersey_number ?? "-"
+            );
+
+            return `
+                <div
+                    class="lineup-pitch-player"
+                    style="left:${x}%;top:${y}%;"
+                    title="${name} - ${escapeHtml(position)}"
+                >
+                    ${getPlayerPhoto(player)}
+
+                    <span class="lineup-player-number">
+                        ${number}
+                    </span>
+
+                    <span class="lineup-player-name">
+                        ${name}
+                    </span>
+                </div>
+            `;
+        };
+
+        const renderHalf = function (item, bothTeams) {
+
+            const formation = item.lineup.formation;
+            const rows = formationRows[formation];
+
+            if (!rows) {
+                throw new Error(
+                    "Unsupported formation: " + formation
                 );
+            }
 
+            const selectedPlayers = (lineupPlayers || []).filter(
+                function (entry) {
+                    return String(entry.lineup_id) ===
+                        String(item.lineup.id);
+                }
+            );
 
-            const starters =
-                teamRows.filter(
-                    row =>
-                        row.selection_type === "Starter"
+            const starters = selectedPlayers
+                .filter(function (entry) {
+                    return entry.selection_type === "Starter";
+                })
+                .sort(function (a, b) {
+                    return a.position_slot - b.position_slot;
+                });
+
+            const playerBySlot = new Map();
+
+            starters.forEach(function (entry) {
+                playerBySlot.set(
+                    Number(entry.position_slot),
+                    playerById.get(String(entry.player_id))
                 );
+            });
 
+            const flattenedPositions = rows.flat();
 
-            const substitutes =
-                teamRows.filter(
-                    row =>
-                        row.selection_type === "Substitute"
+            if (starters.length !== 11) {
+                throw new Error(
+                    getTeamName(item.team) +
+                    " does not have a complete submitted starting eleven."
                 );
+            }
 
+            let playerMarkup = "";
+            let slot = 1;
 
-            function playerHtml(row) {
+            rows.forEach(function (row, rowIndex) {
 
-                const player =
-                    playerMap[row.player_id];
+                row.forEach(function (position, columnIndex) {
 
-                const name =
-                    player?.full_name ||
-                    "Unknown Player";
+                    const player = playerBySlot.get(slot);
 
-                const number =
-                    player?.jersey_number;
+                    const x = ((columnIndex + 1) /
+                        (row.length + 1)) * 100;
 
+                    let y;
+
+                    if (bothTeams) {
+
+                        const progress =
+                            ((rowIndex + 1) /
+                            (rows.length + 1)) * 50;
+
+                        y = item.side === "away"
+                            ? 50 - progress
+                            : 50 + progress;
+
+                    } else {
+
+                        y = ((rowIndex + 1) /
+                            (rows.length + 1)) * 100;
+                    }
+
+                    playerMarkup += renderPlayerOnPitch(
+                        player,
+                        x,
+                        y,
+                        position
+                    );
+
+                    slot++;
+                });
+
+            });
+
+            const sideClass = item.side === "away"
+                ? "away-half"
+                : "home-half";
+
+            return `
+                <div class="lineup-pitch-half ${sideClass}">
+
+                    <div class="lineup-half-heading">
+                        ${getTeamName(item.team)}
+                        · ${escapeHtml(formation)}
+                    </div>
+
+                    ${playerMarkup}
+
+                </div>
+            `;
+        };
+
+        // Render the pitch.
+        const bothTeams = activeLineups.length === 2;
+
+        pitchContainer.className =
+            "lineup-public-pitch " +
+            (bothTeams ? "two-teams" : "one-team");
+
+        pitchContainer.innerHTML = activeLineups.map(
+            function (item) {
+                return renderHalf(item, bothTeams);
+            }
+        ).join("");
+
+        pitchContainer.style.display = "block";
+
+        // Render the substitutes in a separate bench area.
+        benchesContainer.innerHTML = activeLineups.map(
+            function (item) {
+
+                const substitutes = (lineupPlayers || [])
+                    .filter(function (entry) {
+                        return (
+                            String(entry.lineup_id) ===
+                                String(item.lineup.id) &&
+                            entry.selection_type === "Substitute"
+                        );
+                    })
+                    .sort(function (a, b) {
+                        return a.display_order - b.display_order;
+                    });
+
+                let substituteMarkup = "";
+
+                if (substitutes.length === 0) {
+
+                    substituteMarkup = `
+                        <div class="lineup-bench-empty">
+                            No substitutes submitted.
+                        </div>
+                    `;
+
+                } else {
+
+                    substituteMarkup = substitutes.map(
+                        function (entry) {
+
+                            const player = playerById.get(
+                                String(entry.player_id)
+                            );
+
+                            if (!player) {
+                                return "";
+                            }
+
+                            return `
+                                <div class="lineup-bench-player">
+
+                                    ${getPlayerPhoto(player)}
+
+                                    <span class="lineup-bench-number">
+                                        ${escapeHtml(
+                                            player.jersey_number ?? "-"
+                                        )}
+                                    </span>
+
+                                    <span class="lineup-bench-name">
+                                        ${escapeHtml(
+                                            player.full_name || "Player"
+                                        )}
+                                    </span>
+
+                                </div>
+                            `;
+                        }
+                    ).join("");
+                }
 
                 return `
-                    <div class="lineup-player">
+                    <div class="lineup-bench-team">
 
-                        <span class="lineup-player-number">
-                            ${
-                                number !== null &&
-                                number !== undefined &&
-                                number !== ""
-                                    ? "#" + escapeHtml(number)
-                                    : "—"
-                            }
-                        </span>
+                        <h4>
+                            ${getTeamName(item.team)} – Substitutes
+                        </h4>
 
-                        <span>
-                            ${escapeHtml(name)}
-                        </span>
+                        <div class="lineup-bench-players">
+                            ${substituteMarkup}
+                        </div>
 
                     </div>
                 `;
-
             }
+        ).join("");
 
+        benchesContainer.style.display = "grid";
+        message.style.display = "none";
 
-            startingElement.innerHTML =
-                starters.length
-                    ? starters
-                        .map(playerHtml)
-                        .join("")
-                    : `<div class="lineup-empty">
-                        No starting players listed.
-                    </div>`;
-
-
-            subsElement.innerHTML =
-                substitutes.length
-                    ? substitutes
-                        .map(playerHtml)
-                        .join("")
-                    : `<div class="lineup-empty">
-                        No substitutes listed.
-                    </div>`;
-
-        }
-
-
-        renderTeamLineup(
-            homeLineup,
-            homeFormation,
-            homeStarting,
-            homeSubs
-        );
-
-
-        renderTeamLineup(
-            awayLineup,
-            awayFormation,
-            awayStarting,
-            awaySubs
-        );
-
-    }
-
-    catch (error) {
+    } catch (error) {
 
         console.error(
-            "Match line-up loading error:",
+            "Error loading public match line-ups:",
             error
         );
 
+        pitchContainer.innerHTML = "";
+        benchesContainer.innerHTML = "";
 
-        const errorMessage =
-            `<div class="lineup-empty">
-                Unable to load submitted line-ups.
-            </div>`;
+        pitchContainer.style.display = "none";
+        benchesContainer.style.display = "none";
 
-
-        homeStarting.innerHTML =
-            errorMessage;
-
-        awayStarting.innerHTML =
-            errorMessage;
-
-        homeSubs.innerHTML =
-            errorMessage;
-
-        awaySubs.innerHTML =
-            errorMessage;
-
+        message.style.display = "block";
+        message.textContent =
+            "Unable to load submitted line-ups. Please try again later.";
     }
-
 }
 
     
