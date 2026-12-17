@@ -415,78 +415,277 @@ a {
     color: var(--gold);
 }
 
-/* =====================================================
-   MATCH LINE-UPS
-===================================================== */
+/* MATCH LINE-UPS */
 
-.lineup-teams {
+.lineup-public-message {
+    padding: 16px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #f3f6f4;
+    color: #425047;
+    text-align: center;
+}
+
+.lineup-public-pitch {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 18px auto;
+    overflow: hidden;
+    border: 4px solid #ffffff;
+    border-radius: 12px;
+    background: #167344;
+    box-shadow: 0 3px 12px rgba(0,0,0,.15);
+}
+
+.lineup-public-pitch.two-teams {
+    height: 620px;
+}
+
+.lineup-public-pitch.one-team {
+    height: 360px;
+}
+
+.lineup-pitch-half {
+    position: relative;
+    width: 100%;
+    height: 50%;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255,255,255,.035) 0,
+            rgba(255,255,255,.035) 10%,
+            transparent 10%,
+            transparent 20%
+        );
+}
+
+.lineup-public-pitch.one-team .lineup-pitch-half {
+    height: 100%;
+}
+
+.lineup-pitch-half + .lineup-pitch-half {
+    border-top: 2px solid rgba(255,255,255,.9);
+}
+
+.lineup-pitch-half::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.lineup-public-pitch.two-teams::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px solid rgba(255,255,255,.9);
+    pointer-events: none;
+}
+
+.lineup-pitch-half::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    width: 50%;
+    height: 15%;
+    border: 1px solid rgba(255,255,255,.65);
+    pointer-events: none;
+}
+
+.lineup-pitch-half.away-half::after {
+    top: 0;
+    border-top: 0;
+}
+
+.lineup-pitch-half.home-half::after {
+    bottom: 0;
+    border-bottom: 0;
+}
+
+.lineup-half-heading {
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 80%;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,.45);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lineup-pitch-player {
+    position: absolute;
+    z-index: 3;
+    width: 76px;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+}
+
+.lineup-pitch-player img,
+.lineup-pitch-player .lineup-photo-fallback {
+    display: block;
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 3px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #075b35;
+}
+
+.lineup-pitch-player .lineup-photo-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.lineup-pitch-player .lineup-player-number {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    background: #f5c542;
+    color: #17251b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.lineup-pitch-player .lineup-player-name {
+    display: block;
+    margin-top: 2px;
+    padding: 2px 3px;
+    border-radius: 4px;
+    background: rgba(0,0,0,.55);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.lineup-public-benches {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 16px;
+    max-width: 900px;
+    margin: 20px auto 0;
 }
 
-.lineup-team {
-    background: #f7faf8;
-    border: 1px solid #e2e8e4;
-    border-radius: 14px;
-    padding: 15px;
+.lineup-bench-team {
     min-width: 0;
+    padding: 14px;
+    border: 1px solid #e3e9e5;
+    border-radius: 12px;
+    background: #fff;
 }
 
-.lineup-team h3 {
-    color: var(--green-dark);
-    font-size: 16px;
-    margin-bottom: 6px;
+.lineup-bench-team h4 {
+    margin: 0 0 12px;
+    color: #075b35;
+    font-size: 15px;
 }
 
-.lineup-formation {
-    color: var(--green);
-    font-size: 13px;
-    font-weight: 900;
-    margin-bottom: 14px;
-}
-
-.lineup-section-title {
-    font-size: 12px;
-    font-weight: 900;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin: 14px 0 8px;
-}
-
-.lineup-player-list {
+.lineup-bench-players {
     display: grid;
-    gap: 7px;
+    gap: 8px;
 }
 
-.lineup-player {
+.lineup-bench-player {
     display: flex;
     align-items: center;
     gap: 9px;
-    background: white;
-    border: 1px solid #e7eee9;
-    border-radius: 9px;
-    padding: 8px 10px;
+    min-width: 0;
+    padding: 7px;
+    border-radius: 8px;
+    background: #f5f7f5;
+}
+
+.lineup-bench-player img,
+.lineup-bench-player .lineup-photo-fallback {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #075b35;
+}
+
+.lineup-bench-player .lineup-photo-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+}
+
+.lineup-bench-player .lineup-bench-number {
+    flex: 0 0 auto;
+    font-weight: 800;
+    color: #075b35;
+}
+
+.lineup-bench-player .lineup-bench-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lineup-bench-empty {
+    color: #78847c;
     font-size: 13px;
 }
 
-.lineup-player-number {
-    color: var(--green);
-    font-weight: 900;
-    min-width: 25px;
-}
+@media (max-width: 600px) {
+    .lineup-public-pitch.two-teams {
+        height: 500px;
+    }
 
-.lineup-empty {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.6;
-}
+    .lineup-public-pitch.one-team {
+        height: 330px;
+    }
 
-@media (max-width: 750px) {
-    .lineup-teams {
+    .lineup-pitch-player {
+        width: 59px;
+    }
+
+    .lineup-pitch-player img,
+    .lineup-pitch-player .lineup-photo-fallback {
+        width: 30px;
+        height: 30px;
+    }
+
+    .lineup-pitch-player .lineup-player-name {
+        font-size: 8px;
+    }
+
+    .lineup-pitch-half::before {
+        width: 75px;
+        height: 75px;
+    }
+
+    .lineup-public-benches {
         grid-template-columns: 1fr;
     }
-}    
+}   
 /* =====================================================
    MATCH REPORT
 ===================================================== */
