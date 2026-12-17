@@ -2134,22 +2134,20 @@ async function loadPublicMatchLineups(fixture, home, away) {
 
                     let y;
 
-                    if (bothTeams) {
+                  if (bothTeams) {
 
-                        const progress =
-                            ((rowIndex + 1) /
-                            (rows.length + 1)) * 50;
+    const progress =
+        (rowIndex / (rows.length - 1)) * 76;
 
-                        y = item.side === "away"
-                            ? 50 - progress
-                            : 50 + progress;
+    y = item.side === "away"
+        ? 88 - progress
+        : 12 + progress;
 
-                    } else {
+} else {
 
-                        y = ((rowIndex + 1) /
-                            (rows.length + 1)) * 100;
-                    }
-
+    y = ((rowIndex + 1) /
+        (rows.length + 1)) * 100;
+}
                     playerMarkup += renderPlayerOnPitch(
                         player,
                         x,
