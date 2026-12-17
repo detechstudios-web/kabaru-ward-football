@@ -1775,6 +1775,55 @@ function setupLogo(
         };
 }
 
+/* =====================================================
+   MATCH PAGE TAB SWITCHING
+===================================================== */
+
+function showMatchView(view) {
+
+    const detailsView =
+        document.getElementById("matchDetailsView");
+
+    const lineupView =
+        document.getElementById("matchLineupView");
+
+    const detailsTab =
+        document.getElementById("matchDetailsTab");
+
+    const lineupTab =
+        document.getElementById("matchLineupTab");
+
+    if (
+        !detailsView ||
+        !lineupView ||
+        !detailsTab ||
+        !lineupTab
+    ) {
+        return;
+    }
+
+    const showDetails = view !== "lineup";
+
+    detailsView.style.display =
+        showDetails ? "block" : "none";
+
+    lineupView.style.display =
+        showDetails ? "none" : "block";
+
+    detailsTab.classList.toggle(
+        "active",
+        showDetails
+    );
+
+    lineupTab.classList.toggle(
+        "active",
+        !showDetails
+    );
+}
+
+// MATCH DETAILS is the default view.
+showMatchView("details");
+
 
 /* =====================================================
    GET URL ID
