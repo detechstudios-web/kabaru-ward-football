@@ -373,6 +373,54 @@ a {
     transform: translateY(-2px);
 }
 
+    
+/* =====================================================
+   MATCH PAGE NAVIGATION
+===================================================== */
+
+.match-view-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 22px;
+    padding: 0 10px;
+}
+
+.match-view-tab {
+    flex: 1;
+    max-width: 220px;
+    padding: 13px 18px;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.match-view-tab:hover {
+    background: #edf5ef;
+}
+
+.match-view-tab.active {
+    background: var(--green);
+    color: #ffffff;
+    border-color: var(--green);
+}
+
+@media (max-width: 430px) {
+    .match-view-tabs {
+        gap: 8px;
+    }
+
+    .match-view-tab {
+        padding: 12px 8px;
+        font-size: 11px;
+    }
+}
+
 /* =====================================================
    CONTENT GRID
 ===================================================== */
