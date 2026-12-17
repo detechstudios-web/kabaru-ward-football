@@ -584,10 +584,8 @@ a {
 .lineup-half-heading {
     position: absolute;
     z-index: 2;
-    top: 7px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 80%;
+    left: 10px;
+    max-width: 75%;
     padding: 4px 10px;
     border-radius: 20px;
     background: rgba(0,0,0,.45);
@@ -595,6 +593,16 @@ a {
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
+}
+
+/* Away team: top-left near the top goal line */
+.lineup-pitch-half.away-half .lineup-half-heading {
+    top: 7px;
+}
+
+/* Home team: bottom-left near the bottom goal line */
+.lineup-pitch-half.home-half .lineup-half-heading {
+    bottom: 7px;
 }
 
 .lineup-pitch-player {
